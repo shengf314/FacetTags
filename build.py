@@ -6,15 +6,15 @@ base=Path(__file__).resolve().parent
 src=base/'src'
 dest=base/'dist'
 parts=('rules','core','vocabulary','adaptive','personal','synonyms','learning',
-       'settings','quick','ui','filter','editor','selection','inline','host')
-tests=('core','classification','inline','filter','editor','selection','learning','synonyms')
+       'settings','quick','ui','filter','editor','selection','display','inline','host')
+tests=('core','classification','inline','filter','editor','selection','learning','synonyms','display')
 locales=('en-US','zh-CN')
 assets_list=('icon.svg','preferences.xhtml','preferences.js','preferences.css')
 
 def source_files():
     # Keep the publishable tree independent of temporary profiles and local drafts.
     names=['build.py','LICENSE','.gitignore','.gitattributes','README.md','PRIVACY.md','CHANGELOG.md',
-           'docs/BUILD.md','docs/GUIDE.md','docs/images/library-zh.png','docs/images/merge-zh.png',
+           'docs/BUILD.md','docs/GUIDE.md','docs/images/library-zh.png','docs/images/merge-zh.png','docs/images/priority-zh.png',
            'test/package.py','src/style.css','plugin/manifest.json']
     names += ['src/'+p+'.js' for p in parts]
     names += ['plugin/'+p for p in assets_list]

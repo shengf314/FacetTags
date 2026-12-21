@@ -71,6 +71,12 @@ const FTApp = (() => {
     reviewers.add(fn);return ()=>reviewers.delete(fn);
   }
   const resolveTag=tag=>personal.resolve(tag);
+  const display=FTDisplay.create({read:pref,write:set,normalize:tag=>norm(resolveTag(tag)),
+    changed(){
+      if(!running)return;
+      FTInline.layout();
+      Zotero.ItemTreeManager.refreshColumns();
+    }});
   function configurePersonal(){
     personal=FTPersonal.compile(edits,activeTags,option("adaptive"));
     reserved=FTAdaptive.reserved(rules);
@@ -216,7 +222,11 @@ const FTApp = (() => {
         const owned=tagSet("autoWritten",x.key);
         for(const r of labels)if(r.source==="saved"&&owned.has(r.tag))r.automatic=true;
       }
-      Object.assign(cached,{hits,labels,epoch:learnedEpoch});
+      Object.assign(cached,{hits,original:labels,epoch:learnedEpoch,layout:-1});
+    }
+    if(cached.layout!==display.epoch){
+      cached.labels=display.arrange(x,cached.original);
+      cached.layout=display.epoch;
     }
     return cached;
   }
@@ -293,6 +303,7 @@ const FTApp = (() => {
         set("assigned."+x.key,JSON.stringify([...history]));
         if(replace)forgetAutomatic(x,tag);
         forgetAutomatic(x,name);
+        if(old)display.rename(x,tag,name);
       }finally{
         refreshItem(x);
       }
@@ -517,7 +528,7 @@ const FTApp = (() => {
     updateIndex();
     publish([],false,true);
     try{learn();}catch(e){Zotero.logError(e);}
-    try{FTInline.start(id,{resolveTag,fastSelection:()=>option("fastSelection"),t,preview,eligible,beginEdit,dismiss});}catch(e){Zotero.logError(e);}
+    try{FTInline.start(id,{display,resolveTag,fastSelection:()=>option("fastSelection"),t,preview,eligible,beginEdit,dismiss});}catch(e){Zotero.logError(e);}
     for(const [key,topic,label] of [["class",null,t("建议分类","Suggested category")],["topics",true,t("研究问题","Research topics")],["features",false,t("特征标签","Feature tags")]]){
       const k=Zotero.ItemTreeManager.registerColumn({dataKey:"facetTags"+key,label,pluginID:id,enabledTreeIDs:["main"],
         dataProvider:item=>{
@@ -591,7 +602,7 @@ const FTApp = (() => {
     for(const k of columns.splice(0))if(k)Zotero.ItemTreeManager.unregisterColumn(k);
     last=[];
   }
-  const publicApi={start,stop,t,resolveTag,editVocabulary,watchReview,learningStatus,pref,option,getVocab,saveRules,snapshot,write,undo,pdf,ai,panels,eligible,beginEdit,dismiss,
+  const publicApi={start,stop,t,display,resolveTag,editVocabulary,watchReview,learningStatus,pref,option,getVocab,saveRules,snapshot,write,undo,pdf,ai,panels,eligible,beginEdit,dismiss,
     fileRows,rootName,template,setOption,settingsChanged,search:(r,q)=>FTVocab.search(personal.expand(r),q,lookup),badges:r=>FTInline.labels(r.meta.tags.map(resolveTag),r.hits,activeTags),
     categories:()=>rules.filter(r=>r.category).map(r=>r.tag.split("/")[1]),
     undoCount:()=>last.length,all:async()=>(await Zotero.Items.getAll(Zotero.Libraries.userLibraryID,true,false)).filter(eligible)};

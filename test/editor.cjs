@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 const {test}=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
-const code=["rules","core","vocabulary","adaptive","personal","synonyms","learning","editor","inline","host"].map(n=>
+const code=["rules","core","vocabulary","adaptive","personal","synonyms","learning","editor","display","inline","host"].map(n=>
   fs.readFileSync(path.join(__dirname,"../src",n+".js"),"utf8")).join("\n");
 function setup(onLearn){
   let info,notify;
@@ -37,6 +37,29 @@ function setup(onLearn){
   const read=x=>info.onGetData({item:x});
   return {app,editor,item,read,data,columns,errors,notify,inline,query};
 }
+test("display changes refresh cached rows without saving items or undoing a dismissal",async()=>{
+  const {app,item,read,columns,data,errors}=setup();
+  const labels=["Zebra","Pick","Study"].map(tag=>({tag,type:0}));
+  const paper=item("XRD",labels),other=item("XRD");
+  const col=columns.get("inlineTags");
+  assert.match(read(paper),/XRD/);
+  const repeated=read(other);
+  const {display}=app;
+  display.pin("表征/XRD");
+  display.setLimit(1);
+  display.colorize("表征/XRD","#aa11cc");
+  assert.match(read(paper),/^◇ XRD/);
+  assert.equal(col.dataProvider(paper),read(paper));
+  assert.match(read(paper),/Zebra/);
+  assert.equal(paper.writes,0);assert.equal(other.writes,0);
+  assert.equal(await app.dismiss(paper,"表征/XRD"),true);
+  assert.doesNotMatch(read(paper),/XRD/);
+  assert.equal(read(other),repeated);
+  assert.equal(paper.writes,0);
+  assert.deepEqual(paper.tags,labels);
+  assert.ok(data.has("facettags.dismissed."+paper.key));
+  assert.deepEqual(errors,[]);app.stop();
+});
 test("Selection priority is built in, persists an opt-out and is independent of vocabulary and writes",()=>{
   const {app,data}=setup();
   assert.equal(data.has("facettags.fastSelection"),false);

@@ -3,7 +3,7 @@
 运行插件只需要 Zotero 10.0.x 桌面版。开发测试使用 Node.js 18+ 和 Python 3.9+ 的标准库。以下命令在项目根目录执行，无需安装依赖或登录服务。
 
 ```sh
-node --test test/core.cjs test/classification.cjs test/inline.cjs test/filter.cjs test/editor.cjs test/selection.cjs test/learning.cjs test/synonyms.cjs
+node --test test/core.cjs test/classification.cjs test/inline.cjs test/filter.cjs test/editor.cjs test/selection.cjs test/learning.cjs test/synonyms.cjs test/display.cjs
 python build.py
 python test/package.py
 ```

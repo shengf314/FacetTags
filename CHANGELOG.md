@@ -2,6 +2,14 @@
 
 ## v1.0.0
 
+### 2026-12-22 · 显示更新
+
+在信息栏拖动标签调整单篇顺序，右键设置全库优先和颜色。支持 8 个预设、六位色号和自动黑白文字。显示数量可选 1–8，收起的标签仍能筛选。版本号沿用 v1.0.0，早期用户请下载最新 XPI 覆盖安装。
+
+Drag tags in Info to reorder a paper. Right-click for library priority or a custom color. Show 1–8 tags and expand to see the rest. All tags still participate in filters. This build retains v1.0.0. Install the new XPI manually over the earlier build.
+
+### 首个正式版
+
 首个正式版，支持 Zotero 10.0.x。可以离线生成建议、按多个标签筛选、在信息栏编辑标签，并从个人文库学习常用术语。
 
 First stable release for Zotero 10.0.x. Preview tags offline, combine filters, edit tags in Info and learn terms from My Library.

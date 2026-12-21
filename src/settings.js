@@ -68,6 +68,15 @@ const FTSettings=(()=>{
     const note=(p,text)=>el(p,"p","note",text);
     const group=el(root,"div","group");
     el(group,"h2","",t("显示与归档","Display and filing"));
+    const cap=el(group,"label","toggle");
+    const limitTitle=t("优先显示的标签数","Visible tags per paper");
+    el(cap,"span","",limitTitle);
+    const countChoice=select(cap,limitTitle,Array.from({length:8},(_,i)=>[String(i+1),String(i+1)]));
+    countChoice.dataset.option="visibleTags";
+    countChoice.value=String(app.display.limit);
+    countChoice.onchange=()=>app.display.setLimit(Number(countChoice.value));
+    note(group,t("在右侧信息栏拖动标签调整本篇顺序，右键选颜色或设为全库优先。展开可查看其余标签。",
+      "Drag tags in Info to reorder this paper. Right-click for color or library priority. Expand to see all tags."));
     for(const [key,label,confirm] of [
       ["preview",t("在列表和信息栏显示建议标签","Show suggested tags in the list and Info pane")],
       ["fastSelection",t("优先显示选中行","Highlight the selected row first")],

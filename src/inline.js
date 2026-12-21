@@ -58,7 +58,7 @@ const FTInline=(()=>{
     .ftag-wrap:has(> :is(.ftag-chip,.ftag-slot):nth-child(5)) .ftag-chip { padding-inline:.18em; }
     .ftag-wrap:has(> :is(.ftag-chip,.ftag-slot):nth-child(5)) .ftag-chip::before { margin-right:.06em; }
     .ftag-line .ftag-chip[data-suggested] { border-bottom:1px dotted currentColor; }
-    .ftag-wrap .ftag-chip[data-abstract] { opacity:.84; }
+    .ftag-wrap .ftag-chip[data-abstract]:not([data-ft-color]) { opacity:.84; }
     .ftag-chip[data-ft-tag] { cursor:pointer; pointer-events:auto; user-select:none; }
     .ftag-chip[data-ft-tag]:hover,.ftag-chip[data-ft-tag]:focus-visible { outline:1px solid currentColor; outline-offset:-1px; }
     .ftag-chip[aria-pressed="true"] { box-shadow:inset 0 0 0 1.5px currentColor; }
@@ -140,12 +140,15 @@ const FTInline=(()=>{
   }
   function paint(d,list,pane,editor=null,expanded=false){
     const out=element(d,"span",pane?"ftag-wrap":"ftag-line");
+    const limit=api.display.limit;
+    if(expanded)out.dataset.ftExpanded="";
     out.title=list.map(describe).join("\n");
     out.setAttribute("aria-label",text(list));
-    for(const r of list.slice(0,pane?(expanded?list.length:16):4)){
+    for(const r of list.slice(0,pane&&expanded?list.length:limit)){
       const chip=element(d,"span","ftag-chip");
       chip.dataset.tone=r.tone;
       chip.dataset.ftTag=r.tag;
+      api.display.paint(chip,r.tag);
       chip.setAttribute("role","button");
       if(pane)chip.tabIndex=0;
       chip.setAttribute("aria-pressed",String(!!windows.get(d.defaultView)?.filter.has(r.tag)));
@@ -154,18 +157,26 @@ const FTInline=(()=>{
       if(r.source==="abstract")chip.dataset.abstract="";
       chip.textContent=r.label;
       chip.title=(pane?describe(r):out.title)+"\n"+(editor?
-        api.t("单击筛选，双击或按 F2 编辑","Click to filter, double-click or press F2 to edit"):
+        api.t("单击筛选，双击或按 F2 编辑，拖动或 Alt + ←/→ 排序，右键设置颜色与优先级",
+          "Click to filter, double-click or F2 to edit, drag or Alt + ←/→ to reorder, right-click for color and priority"):
         api.t("点击筛选，再点取消","Click to filter, click again to remove"));
       if(editor&&(r.source!=="saved"||r.automatic)){
         out.append(editor.removable(chip,r,list));
       }else out.append(chip);
     }
-    if(pane&&list.length>16){
+    if(pane&&list.length>limit){
       const more=element(d,"button","ftag-more");
       more.type="button";
-      more.textContent=expanded?api.t("收起","Less"):"… "+(list.length-16);
+      more.textContent=expanded?api.t("收起","Less"):"… "+(list.length-limit);
+      more.setAttribute("aria-expanded",String(expanded));
       more.title=expanded?api.t("收起","Show less"):api.t("显示全部标签","Show all tags");
-      more.addEventListener("click",()=>out.replaceWith(paint(d,list,true,editor,!expanded)));
+      more.setAttribute("aria-label",more.title);
+      more.addEventListener("click",e=>{
+        e.stopPropagation();editor?.cancelClick();
+        const next=paint(d,list,true,editor,!expanded);
+        out.replaceWith(next);
+        next.querySelector(".ftag-more")?.focus({preventScroll:true});
+      });
       out.append(more);
     }
     if(editor)editor.addButton(out);
@@ -209,7 +220,8 @@ const FTInline=(()=>{
           for(const {tag,label} of conditions){
             const name=conditions.filter(c=>c.label===label).length>1?tag:label;
             if(bar.childElementCount>1)bar.append(t("且","AND"));
-            bar.append(button("ftag-condition",name+" ×",t("移除 ","Remove ")+tag,()=>filter.toggle(tag,label)));
+            const token=button("ftag-condition",name+" ×",t("移除 ","Remove ")+tag,()=>filter.toggle(tag,label));
+            token.dataset.ftCondition=tag;api.display.paint(token,tag);bar.append(token);
           }
           bar.append(total,button("ftag-clear",t("清除","Clear"),t("清除标签筛选并返回","Clear tag filters and return"),()=>filter.clear()));
           d.getElementById("zotero-items-pane").before(bar);
@@ -225,7 +237,9 @@ const FTInline=(()=>{
     const select=(chip,item)=>filter.toggle(chip.dataset.ftTag,chip.textContent,item?.id);
     const editor=FTEditor.create(w,{element,t,beginEdit:api.beginEdit,select,listFor,dismiss:api.dismiss});
     const selection=FTSelection.create(w,api.fastSelection);
+    const arrangement=FTDisplay.bind(w,{display:api.display,element,t,editor,listFor});
     function handle(e){
+      if(arrangement.block(e))return;
       if(selection.blockStaleTarget(e))return;
       const chip=e.target?.closest?.(selector);
       if(!chip){
@@ -243,6 +257,7 @@ const FTInline=(()=>{
       e.preventDefault();
       if(keyboard&&(e.type!=="keydown"||e.repeat))return;
       const item=box?.item||itemAt(w,chip);
+      if(editable&&e.type==="mousedown")arrangement.start(chip,e,item);
       if(editable&&(!keyboard||e.key==="F2"))return editor.click(chip,e,item);
       if(!keyboard&&(e.type!=="click"||e.detail>1))return;
       editor.cancelClick();
@@ -252,20 +267,20 @@ const FTInline=(()=>{
     for(const type of events)d.addEventListener(type,handle,true);
     return {filter,editor,dispose(){
       for(const type of events)d.removeEventListener(type,handle,true);
-      selection.finish();editor.dispose();filter.dispose();bar.remove();
+      arrangement.dispose();selection.finish();editor.dispose();filter.dispose();bar.remove();
     }};
   }
   function connect(w){
     if(!api||!w||w.closed)return;
     if(windows.has(w)){windows.get(w).queue();return;}
     const d=w.document;
-    const style=element(d,"style","ftag-styles");style.textContent=css;
+    const style=element(d,"style","ftag-styles");style.textContent=css+FTDisplay.css;
     d.documentElement.append(style);
     const lang=element(d,"link","ftag-lang");
     lang.setAttribute("rel","localization");lang.setAttribute("href","facettags.ftl");
     (d.head||d.documentElement).append(lang);
     let frame=0,timeout=0,tree,observer,rowsDirty=true,checkItems=true;
-    const seen=new WeakMap();
+    const seen=new WeakMap(),owners=new WeakMap();
     function queue(rows=true){
       if(rows){rowsDirty=true;checkItems=true;}
       if(frame||w.closed)return;
@@ -340,12 +355,17 @@ const FTInline=(()=>{
         old?.remove();
         node.classList.remove("ftag-info-active");
         if(row.hidden||!list.length&&!editor)continue;
-        node.append(paint(d,list,true,editor));
+        const expanded=owners.get(node)===item&&old?.hasAttribute("data-ft-expanded");
+        node.append(paint(d,list,true,editor,expanded));owners.set(node,item);
         node.classList.add("ftag-info-active");seen.set(node,list);
       }
     }
     const ui=controls(w,queue);
-    windows.set(w,{queue,flush(){rowsDirty=checkItems=true;flush();},filter:ui.filter,dispose(){
+    windows.set(w,{queue,flush(){rowsDirty=checkItems=true;flush();},layout(){
+      for(const button of d.querySelectorAll(".ftag-condition[data-ft-condition]"))
+        api.display.paint(button,button.dataset.ftCondition);
+      this.flush();
+    },filter:ui.filter,dispose(){
       ui.dispose();
       observer?.disconnect();
       if(frame)w.cancelAnimationFrame(frame);
@@ -368,6 +388,7 @@ const FTInline=(()=>{
     }
   }
   function changed(){for(const state of windows.values()){state.queue();state.filter.invalidate();}}
+  function layout(){for(const state of windows.values())state.layout();}
   function refresh(){
     if(infoID)Zotero.ItemPaneManager.refreshInfoRow(infoID);
     for(const state of windows.values()){
@@ -405,5 +426,5 @@ const FTInline=(()=>{
     if(columnID)Zotero.ItemTreeManager.unregisterColumn(columnID);
     infoID=columnID=api=null;
   }
-  return {start,stop,connect,disconnect,queue,changed,refresh,labels,text,tabSelected};
+  return {start,stop,connect,disconnect,queue,changed,refresh,layout,labels,text,tabSelected};
 })();

@@ -24,6 +24,18 @@ Zotero 10.0.x 桌面版 · 免费开源 · [MPL-2.0](../LICENSE) · 中文 / Eng
 
 每次只改当前文献的一个 Zotero 原生标签，不影响其他论文或公共词表。完全匹配唯一标准短名时自动沿用全名，例如 XRD 对应「表征/XRD」，自定义标签保留原文。已改掉的建议在本机按文献记录，不再自动补回。手动编辑不进入批量撤销记录，可再次双击修改。开启 Zotero 同步后，已保存的标签会随文献同步。
 
+## 排序和颜色
+
+在「设置 → FacetTags」选择优先显示的标签数，范围为 1–8，默认 4 个。列宽较窄时能放下的标签会更少。在右侧「信息 → 文献标签」点击「…」展开其余标签，隐藏的标签仍可参与筛选。
+
+1. **单篇排序**　把标签拖到想要的位置，或选中标签后按 Alt + ← / →。想把末尾的「精读」放在最前面，可以先展开再拖到第一个标签上，也可以右键选「移到这篇的首位」。
+2. **全库优先**　右键标签，选「全库优先显示」。最近设为优先的标签在前。已拖动过的文献沿用自己的顺序，右键选「恢复这篇的默认排序」即可重新跟随全库优先级。
+3. **自定义颜色**　右键标签选色，或输入六位色号（如 `#AEEBCA`）并点「应用」。同一标签在列表、信息栏和筛选条件中使用同一种颜色。点「默认」恢复系统配色。键盘可以用 Shift + F10 打开菜单。
+
+这些设置保存在当前 Zotero 配置中，原有标签、原生颜色标记和论文内容保持不变。已安装早期 v1.0.0 的用户请重新下载并覆盖安装一次。
+
+<img src="images/priority-zh.png" width="345" alt="Zotero 信息栏中精读标签排在首位，右键菜单里选中了薄荷绿">
+
 ## 自适应词表
 
 默认开启。在「设置 → FacetTags → 自适应词表」查看进度、当前词和支持每个词的文献数。新装时，插件在主文库空闲后分批读取可编辑个人文献的题名、摘要和已有标签。再次启动会先用上次的本机缓存，再核对现有文库。日常导入、元数据更新、标签变化、移至回收站和恢复只让相关条目重新计票。连续操作或在主窗口阅读 PDF 时，学习会延后。
@@ -82,9 +94,9 @@ Zotero 10.0.x 桌面版 · 免费开源 · [MPL-2.0](../LICENSE) · 中文 / Eng
 
 列表上方会显示条件和篇数。再点相同标签或条件上的 × 可撤销单个条件。点「清除」或取消最后一个条件可返回之前的分类和文献。直接在左侧换分类也会结束筛选。主界面筛选期间可以用 Zotero 快速搜索进一步缩小范围。仅支持个人文库，多个分类同时选中时返回第一个。建议从普通分类进入，避免打断高级检索编辑。
 
-用鼠标悬停可查看标签全称、来源及命中词。已保存标签排在前面，接着是题名和摘要建议。右侧默认展示前 16 个标签，点省略号可展开其余标签。
+用鼠标悬停可查看标签全称、来源及命中词。没有设置优先级时，已保存标签排在前面，接着是题名和摘要建议。显示数量可在[排序和颜色](#排序和颜色)中查看。
 
-列表会在已显示的 Zotero Style / Ethereal Style「标签」列里补充彩色文字，保留原有的彩色标记。列表中有点状下划线的是建议。按列宽显示一至四个标签，拖宽列可多看几项。遇到没有 Style、隐藏了其列或版本不兼容的情况，可右键表头勾选 FacetTags 的「文献标签」列。此列也可独立使用。Style 原列的排序仍由 Style 控制。
+列表会在已显示的 Zotero Style / Ethereal Style「标签」列里补充彩色文字，保留原有的彩色标记。列表中有点状下划线的是建议。拖宽列可多看几项，最多显示设置中选定的数量。也可右键表头勾选独立的「文献标签」列。Style 原列的排序仍由 Style 控制。
 
 点选、滚动或更新文献信息会刷新显示。建议仅在本机预览，写入后才可通过 Zotero 的原生标签选择器筛选及同步。若只想看已保存的标签，在 Zotero「设置 → FacetTags」关闭「在列表和信息栏显示建议标签」。
 
@@ -181,6 +193,8 @@ Method/Remote sensing = satellite remote sensing
 在「设置 → FacetTags → 模型服务」选择模式，填写 Base URL 和模型名称。需要密钥时勾选「每次请求时输入 API Key」，然后点「保存模型设置」。在管理窗口点「标签 → 模型建议」，核对当前页和服务地址后确认。每篇独立请求，限当前页，每次最多 8 篇。每条发送题名前 600 字符、摘要前 4,000 字符和标准标签列表。不会另行发送 PDF、作者字段、笔记、现有标签或其他条目。模型服务可能收费或留存请求内容。每批请求单独输入密钥，不保存在设置中。无后台模型请求、无自动云端回退。本机模式只连接回环地址，只有在服务本身也不转发数据且模型已下载时才是完全离线推理。
 
 ## English quick start
+
+**Visibility and color.** In Info, drag a tag onto another tag to change its position on this paper, or use Alt + Left/Right. Right-click (Shift + F10) to prioritize a tag across My Library or choose a color from eight presets or a six-digit hex value. A paper's custom order takes precedence until you reset it. Choose 1–8 visible tags in Settings → FacetTags (default 4). Expand the list in Info to see the rest. All tags remain available for filtering. These preferences are local. If you installed the earlier v1.0.0, install the updated XPI manually over it.
 
 FacetTags is free and open source under the [Mozilla Public License 2.0](../LICENSE). [Download the v1.0.0 XPI](https://github.com/shengf314/FacetTags/releases/download/v1.0.0/FacetTags-1.0.0.xpi). Once listed, you can also search for `FacetTags` in the [Zotero Add-on Market](https://github.com/syt2/zotero-addons) or the [Chinese community catalog](https://zotero-chinese.com/plugins/). Offline features work without a model. Third-party model providers may charge for requests.
 

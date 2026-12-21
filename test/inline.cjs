@@ -2,7 +2,7 @@
 const {test}=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
 const load=k=>fs.readFileSync(path.join(__dirname,"../src",k+".js"),"utf8");
-const code=["rules","core","vocabulary","adaptive","personal","synonyms","learning","editor","inline"].map(load).join("\n");
+const code=["rules","core","vocabulary","adaptive","personal","synonyms","learning","editor","display","inline"].map(load).join("\n");
 const {FT,FT_PACKS,FTInline,FTVocab,FT_BATTERY_021,FT_PREVIOUS}=vm.runInNewContext(code+"\n;({FT,FT_PACKS,FTInline,FTVocab,FT_BATTERY_021,FT_PREVIOUS})");
 const rules=FT.compile(FTVocab.combine(FT_PACKS.general,FT_PACKS.battery));
 const known=new Set(rules.map(r=>r.tag));
