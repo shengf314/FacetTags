@@ -4,9 +4,9 @@
 
 Zotero 10.0.x · 免费开源 · [MPL-2.0](LICENSE) · [English guide](docs/GUIDE.md#english-quick-start)
 
-![点选 SIBs 和 XRD，找到同时匹配两个标签的三篇示例文献](docs/images/library-zh.png)
+https://github.com/user-attachments/assets/dddc1432-1dbb-4be2-88e8-2dbe2a4859f5
 
-- **筛选**　先点 `SIBs`，再点 `XRD`。未保存的建议标签也能筛选。
+- **筛选**　先点 `Li-rich`，再点「相变」，就能找到同时匹配的论文。未保存的建议标签也能筛选。
 - **编辑**　在右侧「信息」双击改名，点 ＋ 新增，点 × 让本篇不再建议这个词。
 - **合并**　词表从个人文库离线学习。合并同义词时可选保留名或自定义，原写法仍可搜索。
 
@@ -16,4 +16,4 @@ Zotero 10.0.x · 免费开源 · [MPL-2.0](LICENSE) · [English guide](docs/GUID
 
 收录后，可在 [Zotero 插件市场](https://github.com/syt2/zotero-addons/blob/main/doc/README-CN.md) 或 [中文社区插件商店](https://zotero-chinese.com/plugins/) 搜索 `FacetTags` 安装。
 
-[使用指南](docs/GUIDE.md) · [隐私说明](PRIVACY.md) · [更新记录](CHANGELOG.md) · [构建与测试](docs/BUILD.md)
+[界面截图](docs/images/library-zh.png) · [使用指南](docs/GUIDE.md) · [隐私说明](PRIVACY.md) · [更新记录](CHANGELOG.md) · [构建与测试](docs/BUILD.md)
