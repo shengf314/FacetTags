@@ -1,0 +1,16 @@
+{
+  "manifest_version": 2,
+  "name": "FacetTags",
+  "version": "0.12.0",
+  "description": "Preview keywords offline, double-click to edit or add tags right in Info, and click to filter your Zotero library.",
+  "author": "FacetTags contributors",
+  "icons": { "48": "icon.svg", "96": "icon.svg" },
+  "applications": {
+    "zotero": {
+      "id": "facettags@zotero-extensions.local",
+      "update_url": "https://facettags.invalid/updates.json",
+      "strict_min_version": "10.0",
+      "strict_max_version": "10.0.*"
+    }
+  }
+}
