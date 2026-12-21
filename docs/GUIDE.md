@@ -10,7 +10,9 @@ Zotero 10.0.x 桌面版 · 免费开源 · [MPL-2.0](../LICENSE) · 中文 / Eng
 
 ![Zotero 主窗口按 SIBs 和 XRD 筛选出三篇示例论文，右侧显示可编辑的标签](images/library-zh.png)
 
-**安装**　下载仓库源码并解压，在项目根目录运行 `python build.py`（Python 3.9+），得到 `dist/FacetTags-0.12.0.xpi`。在 Zotero 中选择「工具 → 插件 → 齿轮 → 从文件安装插件」。在「设置 → FacetTags」管理词表与自动化。离线功能无需 API 密钥或额外软件。
+**安装**　[下载 v1.0.0 安装包](https://github.com/shengf314/FacetTags/releases/download/v1.0.0/FacetTags-1.0.0.xpi)，在 Zotero「工具 → 插件 → 齿轮 → 从文件安装插件」中选择下载的 `.xpi` 文件。
+
+收录后，可在 [Zotero 插件市场](https://github.com/syt2/zotero-addons/blob/main/doc/README-CN.md) 或 [中文社区插件商店](https://zotero-chinese.com/plugins/) 搜索 `FacetTags` 安装。在「设置 → FacetTags」管理词表与自动化。离线功能无需 API 密钥或额外软件。
 
 **第一次使用**　建议标签和自适应学习默认开启。自动写入标签、自动归档与模型服务默认关闭。适用于个人文库。本插件及全部内置功能免费。按需启用的外部模型服务可能另行收费。文中截图取自独立测试库，文献题名均为演示数据。
 
@@ -101,7 +103,7 @@ Zotero 10.0.x 桌面版 · 免费开源 · [MPL-2.0](../LICENSE) · 中文 / Eng
 
 ## 安装与词表设置
 
-1. 打开 Zotero 的「工具 → 插件」，点齿轮，选择「从文件安装插件」，选中 `FacetTags-0.12.0.xpi`。
+1. 打开 Zotero 的「工具 → 插件」，点齿轮，选择「从文件安装插件」，选中 `FacetTags-1.0.0.xpi`。
 2. 右键选中的文献，点「FacetTags · 文献分类与标签…」直接管理分类与标签。单篇时隐藏批量操作，多篇时可点「筛选」展开条件。
 3. 在 Zotero「设置」左栏下方选择「FacetTags」，或在管理窗口点「设置」。显示与归档开关即时生效。展开「标签词表」，选择「电池材料」「临床与公卫」或「社科」，点「加入词表」后再点「保存词表」。也可自行编写、导入或导出 JSON 词表。保存设置不会整理旧文献。
 4. 点题名可在 Zotero 中定位文献。装入电池词表后，可在检索框尝试 `高钠 液滴`、`P2 Sb`，也可在「文献分类」中按主类筛选。
@@ -180,7 +182,7 @@ Method/Remote sensing = satellite remote sensing
 
 ## English quick start
 
-FacetTags is free and open source under the [Mozilla Public License 2.0](../LICENSE). Run `python build.py` from the source directory with Python 3.9+ to create the XPI in `dist/`. Offline features work without a model. Third-party model providers may charge for requests.
+FacetTags is free and open source under the [Mozilla Public License 2.0](../LICENSE). [Download the v1.0.0 XPI](https://github.com/shengf314/FacetTags/releases/download/v1.0.0/FacetTags-1.0.0.xpi). Once listed, you can also search for `FacetTags` in the [Zotero Add-on Market](https://github.com/syt2/zotero-addons) or the [Chinese community catalog](https://zotero-chinese.com/plugins/). Offline features work without a model. Third-party model providers may charge for requests.
 
 **Adaptive vocabulary → Suggested merges** shows possible aliases from an offline bilingual glossary, spelling variants and explicit definitions in titles and abstracts. Choose a spelling such as **SIBs**, or select **＋ Custom** and enter your own. The choice is a draft until you click **Merge**. All other forms remain searchable in FacetTags. Use **Merged** to edit or undo a decision. “New alias” marks a name from the glossary that may be new to the library. Click **Merge** to confirm a group or **Ignore** to skip it locally. Ignoring keeps the individual tags. Restore ignored suggestions in the same section. This feature never renames native tags or contacts a model.
 
@@ -190,7 +192,7 @@ In **Settings → FacetTags → Adaptive vocabulary**, select × beside a term t
 
 Saved tags remain intact. Corrections, dismissals and native tag removals observed while the plugin runs are remembered locally per paper. Unrecorded changes from before installation or while disabled cannot be reconstructed. Switching learning off hides its suggestions and stops indexing. The local cache stays available for the next run.
 
-Install `FacetTags-0.12.0.xpi` through Tools → Plugins → Install Plugin From File in Zotero 10.0.x. **Highlight the selected row first** is on by default. A regular click selects a paper before refreshing Info. It works with the built-in Zotero list and requires no extra plugins, vocabulary packs or API keys. To restore the original timing, turn it off in **Settings → FacetTags → Display and filing**. Updates respect a saved opt-out.
+Install `FacetTags-1.0.0.xpi` through Tools → Plugins → Install Plugin From File in Zotero 10.0.x. **Highlight the selected row first** is on by default. A regular click selects a paper before refreshing Info. It works with the built-in Zotero list and requires no extra plugins, vocabulary packs or API keys. To restore the original timing, turn it off in **Settings → FacetTags → Display and filing**. Updates respect a saved opt-out.
 
 In **Info → Paper tags**, hover over a suggested keyword (◇) and click × to dismiss it on this paper. Local exclusions survive restarts and metadata changes. Use ＋ to add it back manually. For a tag automatically saved by this plugin since version 0.7 (◆), × also removes that native tag from this paper. Manually saved tags and older tags with uncertain origin have no removal button. Local exclusions do not sync between devices.
 

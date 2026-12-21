@@ -12,6 +12,8 @@ Zotero 10.0.x · 免费开源 · [MPL-2.0](LICENSE) · [English guide](docs/GUID
 
 ## 安装
 
-[下载源码](https://github.com/shengf314/FacetTags/archive/refs/heads/main.zip)并解压，在项目根目录运行 `python build.py`（Python 3.9+）。打开 Zotero「工具 → 插件 → 齿轮 → 从文件安装插件」，选择 `dist/` 下的 `.xpi`。
+[下载 v1.0.0 安装包](https://github.com/shengf314/FacetTags/releases/download/v1.0.0/FacetTags-1.0.0.xpi)，在 Zotero「工具 → 插件 → 齿轮 → 从文件安装插件」中选择下载的 `.xpi` 文件。
+
+收录后，可在 [Zotero 插件市场](https://github.com/syt2/zotero-addons/blob/main/doc/README-CN.md) 或 [中文社区插件商店](https://zotero-chinese.com/plugins/) 搜索 `FacetTags` 安装。
 
 [使用指南](docs/GUIDE.md) · [隐私说明](PRIVACY.md) · [更新记录](CHANGELOG.md) · [构建与测试](docs/BUILD.md)

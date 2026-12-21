@@ -1,6 +1,10 @@
 # 更新记录 · Changelog
 
-## 0.12.0
+## v1.0.0
+
+首个正式版，支持 Zotero 10.0.x。可以离线生成建议、按多个标签筛选、在信息栏编辑标签，并从个人文库学习常用术语。
+
+First stable release for Zotero 10.0.x. Preview tags offline, combine filters, edit tags in Info and learn terms from My Library.
 
 - 在「自适应词表 → 建议合并」点选保留名，也可输入自定义名称。点「确认合并」才会应用。切换到其他建议时保留同组草稿。
 - 原名称、其他缩写和已有个人别名仍然参与匹配和筛选。合并沿用逐篇纠正记录，已保存的 Zotero 标签保持原文。
