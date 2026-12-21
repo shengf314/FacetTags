@@ -14,7 +14,7 @@ assets_list=('icon.svg','preferences.xhtml','preferences.js','preferences.css')
 def source_files():
     # Keep the publishable tree independent of temporary profiles and local drafts.
     names=['build.py','LICENSE','.gitignore','.gitattributes','README.md','PRIVACY.md','CHANGELOG.md',
-           'docs/BUILD.md','docs/images/library-zh.png','docs/images/merge-zh.png',
+           'docs/BUILD.md','docs/GUIDE.md','docs/images/library-zh.png','docs/images/merge-zh.png',
            'test/package.py','src/style.css','plugin/manifest.json']
     names += ['src/'+p+'.js' for p in parts]
     names += ['plugin/'+p for p in assets_list]
