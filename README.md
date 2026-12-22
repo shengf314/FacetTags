@@ -1,6 +1,6 @@
 # FacetTags
 
-在 Zotero 里离线生成文献标签，点选多个标签就能筛选同时匹配的论文。
+在 Zotero 里离线学习文库术语，推荐分类，按研究对象、方法和指标等给标签配色。
 
 Zotero 10.0.x · 免费开源 · [MPL-2.0](LICENSE) · [English guide](docs/GUIDE.md#english-quick-start)
 
@@ -13,10 +13,10 @@ https://github.com/user-attachments/assets/39a44ea8-1435-4790-a7be-8b9d5ba0ae08
 
 ## 安装
 
-[下载 v1.0.0 安装包](https://github.com/shengf314/FacetTags/releases/download/v1.0.0/FacetTags-1.0.0.xpi)，在 Zotero「工具 → 插件 → 齿轮 → 从文件安装插件」中选择下载的 `.xpi` 文件。
+[下载 v1.1.0 安装包](https://github.com/shengf314/FacetTags/releases/download/v1.1.0/FacetTags-1.1.0.xpi)，在 Zotero「工具 → 插件 → 齿轮 → 从文件安装插件」中选择下载的 `.xpi` 文件。
 
-已安装早期 v1.0.0 的用户，请按上面的方法覆盖安装一次，无需卸载。
+已装正式版可在 Zotero 插件管理器中检查更新。本地试用版请手动覆盖安装一次。
 
-收录后，可在 [Zotero 插件市场](https://github.com/syt2/zotero-addons/blob/main/doc/README-CN.md) 或 [中文社区插件商店](https://zotero-chinese.com/plugins/) 搜索 `FacetTags` 安装。
+也可在 [Zotero 插件市场](https://github.com/syt2/zotero-addons/blob/main/doc/README-CN.md) 或 [中文社区插件商店](https://zotero-chinese.com/plugins/) 搜索 `FacetTags` 安装。
 
 [界面截图](docs/images/library-zh.png) · [使用指南](docs/GUIDE.md) · [隐私说明](PRIVACY.md) · [更新记录](CHANGELOG.md) · [构建与测试](docs/BUILD.md)

@@ -1,13 +1,13 @@
 # FacetTags 隐私说明
 
-适用于 v1.0.0。本文说明插件如何处理个人文库内容。Zotero 本身的同步、更新检查和其他插件由各自的设置管理。
+适用于 v1.1.0。本文说明插件如何处理个人文库内容。Zotero 本身的同步、更新检查和其他插件由各自的设置管理。
 
 ## 默认离线使用
 
 - 标签颜色、全库优先级、每篇的显示顺序和显示数量保存在当前配置中。调整显示无需网络请求，也不会改写 Zotero 原生标签或其颜色。
 
 - 插件在本机处理个人文库的题名、摘要和已有标签，用于匹配、学习和判断同义词。检索时还会使用引文信息和条目标识。
-- 自适应学习分批进行。单篇文献的计票索引保存在内存中。词表缓存、计数、手动规则、停用词、合并关系、忽略记录、按篇纠正记录和选项保存在当前 Zotero 配置中。记录使用文库或条目标识进行关联。
+- 自适应学习分批进行。单篇文献的计票索引保存在内存中。词表缓存、用途分类、计数、手动规则、停用词、合并关系、忽略记录、按篇纠正记录和选项保存在当前 Zotero 配置中。记录使用文库或条目标识进行关联。
 - 预览标签、点选合并名称和点击筛选不会向文献写入标签。确认合并更新本机词表，已保存的标签保留原文。默认关闭自动写入与自动归档。
 - 通过手动保存、确认批量操作或启用自动化写入的原生标签和目录关系可能随 Zotero 同步。卸载插件会保留这些修改。本地偏好也可能保留在配置文件中。
 - 按需补查 PDF 时，本机读取 Zotero 提供的附件文本。自适应学习不读取 PDF 或笔记。导出的词表只含手动规则，分享前请检查其中的自定义内容。
@@ -22,7 +22,7 @@
 
 Tag colors, library priorities, paper-specific orders and the display limit stay in the local profile. Presentation changes do not send requests or modify native Zotero tags or colors.
 
-By default, FacetTags matches titles, abstracts and tags locally in My Library. Search also uses citation details and item identifiers. The per-paper learning index stays in memory. Zotero profile preferences hold cached terms, counts, rules, local vocabulary decisions, per-item corrections and settings. Manual PDF lookups use local attachment text. Rule exports include your custom rules.
+By default, FacetTags matches titles, abstracts and tags locally in My Library. Search also uses citation details and item identifiers. The per-paper learning index stays in memory. Zotero profile preferences hold cached terms, counts, rules, inferred term roles, local vocabulary decisions, per-item corrections and settings. Manual PDF lookups use local attachment text. Rule exports include your custom rules.
 
 Previewing and filtering leave native tags unchanged. Approving a synonym group changes local matching. Tags and collection memberships saved manually or through optional automation can sync through Zotero and remain after removal. Profile preferences may also remain. Zotero manages its own sync and update checks.
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 const {test}=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
-const source=["core","adaptive","learning"].map(name=>fs.readFileSync(path.join(__dirname,"../src",name+".js"),"utf8")).join("\n");
+const source=["core","facets","adaptive","learning"].map(name=>fs.readFileSync(path.join(__dirname,"../src",name+".js"),"utf8")).join("\n");
 const env=(extra={})=>vm.runInNewContext(source+"\n;({A:FTAdaptive,L:FTLearning,F:FT})",extra);
 const {A,F}=env(),m=(title,abstract="",tags=[])=>({title,abstract,tags});
 function ranked(index,reserved=new Set()){
@@ -50,7 +50,7 @@ test("Bounded literal cache with case, dashes, duplicates and invalid records ch
   const i=A.createIndex();
   for(let j=1;j<800;j++)for(let r=0;r<2;r++)i.update(j*2+r,m("XYZ"+j));
   assert.equal(ranked(i).length,A.limit);
-  assert.equal(A.matcher(ranked(i))(m(words(i).slice(0,10).join(" ")),()=>false).length,3);
+  assert.equal(A.matcher(ranked(i))(m(words(i).slice(0,10).join(" ")),()=>false).length,6);
 });
 function simulation(){
   let now=0,timer=0,blocked=false,queries=0;

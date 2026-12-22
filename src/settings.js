@@ -332,18 +332,29 @@ const FTSettings=(()=>{
       if(local.details.open&&current!==epoch){
         const offset=learned.scrollTop;
         epoch=current;learned.replaceChildren();
-        for(const {word,n} of terms){
-          const pair=el(learned,"span","pair");
-          const pick=action(pair,word+" · "+n,"pick",()=>pickTerm(word));
-          pick.dataset.term=word;
-          pick.title=t("选择或合并 ","Select or merge ")+word;
-          const drop=action(pair,"×","hide",()=>{
-            apply({action:"hide",word},t("已停用「"+word+"」，可在「已停用」中恢复。","Stopped “"+word+"”. Restore it under Stopped."));
-          });
-          drop.dataset.word=word;
-          drop.title=t("全库停用 ","Stop suggesting across My Library · ")+word;
-          drop.setAttribute("aria-label",drop.title);
+        let shown=0;
+        function more(){
+          const end=Math.min(terms.length,shown+64);
+          for(;shown<end;shown++){
+            const {word,n,role}=terms[shown];
+            const pair=el(learned,"span","pair");
+            const pick=action(pair,word+" · "+n,"pick",()=>pickTerm(word));
+            pick.dataset.term=word;
+            pick.title=t("选择或合并 ","Select or merge ")+word+" · "+FTFacets.title(role||"keyword",t);
+            const drop=action(pair,"×","hide",()=>{
+              apply({action:"hide",word},t("已停用「"+word+"」，可在「已停用」中恢复。","Stopped “"+word+"”. Restore it under Stopped."));
+            });
+            drop.dataset.word=word;
+            drop.title=t("全库停用 ","Stop suggesting across My Library · ")+word;
+            drop.setAttribute("aria-label",drop.title);
+          }
+          if(shown<terms.length){
+            const next=action(learned,t("显示更多","Show more")+" ("+(terms.length-shown)+")","",()=>{
+              next.remove();more();highlight();
+            });
+          }
         }
+        more();
         learned.scrollTop=offset;highlight();
       }
       if(pending&&root.isConnected)poll=w.setTimeout(sync,1200);

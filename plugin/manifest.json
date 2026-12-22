@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "FacetTags",
-  "version": "1.0.0",
-  "description": "Preview keywords offline, double-click to edit or add tags right in Info, and click to filter your Zotero library.",
+  "version": "1.1.0",
+  "description": "Learn terms from your Zotero library offline, suggest categories and color-code tags by role. Edit in Info and click tags to filter.",
   "author": "FacetTags contributors",
   "icons": { "48": "icon.svg", "96": "icon.svg" },
   "applications": {

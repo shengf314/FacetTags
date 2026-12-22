@@ -2,6 +2,7 @@
 // Inline presentation and window-local controls. Only explicit editor commits save.
 const FTInline=(()=>{
   const windows=new Map();
+  const descriptions=new WeakMap();
   const html="http://www.w3.org/1999/xhtml";
   let api,infoID,columnID;
   const rowSelector=".meta-row[data-custom-row-id]";
@@ -38,6 +39,10 @@ const FTInline=(()=>{
     .ftag-chip[data-tone="feature"] { background-color:#d6f3eb; color:#006052; }
     .ftag-chip[data-tone="saved"] { background-color:#ffedc9; color:#754300; }
     .ftag-chip[data-tone="element"] { background-color:#ffeadf; color:#903b19; }
+    .ftag-chip[data-tone="theme"] { background-color:#e0e5ff; color:#383e91; }
+    .ftag-chip[data-tone="subject"] { background-color:#cff2f8; color:#10556b; }
+    .ftag-chip[data-tone="metric"] { background-color:#ffe0e8; color:#912244; }
+    .ftag-chip[data-tone="keyword"] { background-color:#e6e9ef; color:#364257; }
     .ftag-line .ftag-chip { flex:0 0 auto; text-overflow:ellipsis; overflow:hidden; line-height:1.34; }
     .ftag-wrap .ftag-chip:is([data-suggested],[data-automatic])::before { content:"◇"; margin-right:.17em; font-size:.86em; }
     .ftag-wrap .ftag-chip[data-automatic]::before { content:"◆"; }
@@ -77,6 +82,10 @@ const FTInline=(()=>{
       .ftag-chip[data-tone="feature"] { background-color:#174941; color:#a2efda; }
       .ftag-chip[data-tone="saved"] { background-color:#534225; color:#ffdfa7; }
       .ftag-chip[data-tone="element"] { background-color:#603a2b; color:#ffd0b7; }
+      .ftag-chip[data-tone="theme"] { background-color:#33386b; color:#d6d9ff; }
+      .ftag-chip[data-tone="subject"] { background-color:#154551; color:#b0f0fb; }
+      .ftag-chip[data-tone="metric"] { background-color:#59263a; color:#ffccdd; }
+      .ftag-chip[data-tone="keyword"] { background-color:#354150; color:#d8e2f5; }
     }
   `;
   function rank(tag,topic){
@@ -95,21 +104,25 @@ const FTInline=(()=>{
     if(/^体系\//.test(tag))return 40;
     return 68;
   }
-  function labels(tags,hits,known){
+  const tones={theme:"theme",subject:"subject",structure:"structure",metric:"metric",topic:"topic",
+    context:"element",method:"feature",keyword:"keyword",status:"saved"};
+  function labels(tags,hits,known,learnedRoles,types=""){
     const result=[],seen=new Set();
-    function insert(tag,h){
+    function insert(tag,h,nativeAutomatic=false){
       const key=FT.canon(tag);
       if(!key||seen.has(key))return;
       seen.add(key);
       const topic=FT.isTopic(tag);
       const show=known.has(FT.mappedTag(tag))?FT.mappedTag(tag):tag;
       const label=(known.has(show)||topic)&&FT.safeTag(show)?show.split("/")[1]:tag;
-      const tone=topic?"topic":/^(结构|Structure)\//i.test(tag)?"structure":
-        /^(元素|Element)\//i.test(tag)?"element":known.has(tag)?"feature":"saved";
-      const priority=(h?(h.field==="title"?120:0):240)+rank(tag,topic);
-      result.push({tag,label,tone,priority,source:h?.field||"saved",word:h?.word||"",support:h?.support||0,merged:!!h?.merged});
+      const role=h?.role||FTFacets.role(tag)||learnedRoles?.get(FTAdaptive.identity(tag))||(h?"keyword":"");
+      const tone=/^(元素|Element)\//i.test(tag)?"element":tones[role]||(topic?"topic":known.has(tag)?"feature":"saved");
+      const minor=role==="status"||FTFacets.broad.test(tag);
+      const priority=(minor?-90:h?(h.field==="title"?120:0):240)+rank(tag,topic)
+        +(h?.local?Math.min(8,(h.confidence-105)/3):h?.learned?5:0);
+      result.push({tag,label,tone,role,priority,nativeAutomatic,source:h?.field||"saved",word:h?.word||"",support:h?.support||0,merged:!!h?.merged,local:!!h?.local});
     }
-    for(const tag of tags)insert(tag);
+    for(let i=0;i<tags.length;i++)insert(tags[i],undefined,types[i]==="1");
     for(const h of hits)if(h.picked){
       if(h.tag==="问题/有序"&&hits.some(x=>x.picked&&/^现象\/.*有序/.test(x.tag)))continue;
       if(h.tag==="问题/应变"&&hits.some(x=>x.picked&&x.tag==="现象/零应变"))continue;
@@ -127,10 +140,12 @@ const FTInline=(()=>{
   }
   function describe(r){
     const t=api.t;
-    if(r.automatic)return "◆ "+r.tag+" · "+t("FacetTags 自动写入","Saved automatically by FacetTags");
-    if(r.source==="saved")return r.tag+" · "+t("已保存","Saved");
-    const origin=r.merged?t("合并词 · ","Merged term · "):r.support?t("文库自学 · "+r.support+" 篇 · ","Learned from "+r.support+" papers · "):"";
-    return "◇ "+r.tag+" · "+origin+(r.source==="title"?t("题名","Title"):t("摘要","Abstract"))+" · "+r.word;
+    const name=r.tag+(r.role?" · "+FTFacets.title(r.role,t):"");
+    if(r.automatic)return "◆ "+name+" · "+t("FacetTags 自动写入","Saved automatically by FacetTags");
+    if(r.source==="saved")return name+" · "+(r.nativeAutomatic?
+      t("Zotero 自动标签","Zotero automatic tag"):t("Zotero 普通标签","Zotero regular tag"));
+    const origin=r.merged?t("合并词 · ","Merged term · "):r.support?t("文库自学 · "+r.support+" 篇 · ","Learned from "+r.support+" papers · "):r.local?t("单篇提取 · ","This paper · "):"";
+    return "◇ "+name+" · "+origin+(r.source==="title"?t("题名","Title"):t("摘要","Abstract"))+" · "+r.word;
   }
   function text(list){
     return list.map(r=>(r.source==="saved"?"":"◇ ")+r.label).join(" · ");
@@ -142,11 +157,14 @@ const FTInline=(()=>{
     const out=element(d,"span",pane?"ftag-wrap":"ftag-line");
     const limit=api.display.limit;
     if(expanded)out.dataset.ftExpanded="";
-    out.title=list.map(describe).join("\n");
+    let title=descriptions.get(list);
+    if(title===undefined){title=list.map(describe).join("\n");descriptions.set(list,title);}
+    out.title=title;
     out.setAttribute("aria-label",text(list));
     for(const r of list.slice(0,pane&&expanded?list.length:limit)){
       const chip=element(d,"span","ftag-chip");
       chip.dataset.tone=r.tone;
+      if(r.role)chip.dataset.ftRole=r.role;
       chip.dataset.ftTag=r.tag;
       api.display.paint(chip,r.tag);
       chip.setAttribute("role","button");

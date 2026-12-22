@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 const {test}=require("node:test"),assert=require("node:assert/strict");
 const vm=require("node:vm"),fs=require("node:fs"),path=require("node:path");
-const source=["rules","core","adaptive","personal","synonyms","learning"].map(s=>
+const source=["rules","core","facets","adaptive","personal","synonyms","learning"].map(s=>
   fs.readFileSync(path.join(__dirname,"../src",s+".js"),"utf8")).join("\n");
 const {S,F,P,B}=vm.runInNewContext(source+"\n;({S:FTSynonyms,F:FT,P:FTPersonal,B:FT_PACKS})");
 const rules=F.compile(B.general+"\n"+B.battery);

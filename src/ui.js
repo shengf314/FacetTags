@@ -162,6 +162,8 @@ function openFacetPanel(w,items,app,searchLibrary=false){
     marked.disabled=!c.name;
     marked.onchange=()=>{c.chosen=marked.checked;count();};
     const opts=[["",t("选择分类","Choose category")],...app.categories().map(n=>[n,n])];
+    if(c.suggested&&!opts.some(([key])=>key===c.suggested))
+      opts.push([c.suggested,t("文库自学 · ","Learned · ")+c.suggested]);
     const dest=choose(line,opts,t("主分类","Category"));dest.value=c.name;
     dest.onchange=()=>{c.name=dest.value;c.chosen=!!c.name;c.manual=true;paint();};
     const option=c.options.find(o=>o.name===c.name);

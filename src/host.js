@@ -96,8 +96,9 @@ const FTApp = (() => {
   const eligible=x=>!!x && !x.deleted && x.libraryID===Zotero.Libraries.userLibraryID &&
     x.isRegularItem() && x.isEditable() && !x.isFeedItem;
   function meta(x){
+    const native=x.getTags();
     return {title:String(x.getField("title",false,true)||""), abstract:String(x.getField("abstractNote")||""),
-      tags:x.getTags().map(a=>a.tag)};
+      tags:native.map(a=>a.tag),types:native.map(a=>a.type===1?"1":"0").join("")};
   }
   // The model is local to this library. Only bounded, validated, literal
   // suggestions survive restart. Never append learned words to executable rules.
@@ -139,8 +140,10 @@ const FTApp = (() => {
   function publish(words,refresh=false,force=false){
     const next=FTAdaptive.validate(words).filter(o=>!FTAdaptive.covered(o,reserved));
     if(!force&&JSON.stringify(next)===JSON.stringify(learned))return;
-    const changed=next.length!==learned.length||next.some((o,i)=>o.word!==learned[i].word||o.exact!==learned[i].exact);
+    const changed=next.length!==learned.length||next.some((o,i)=>
+      o.word!==learned[i].word||o.exact!==learned[i].exact||o.role!==learned[i].role);
     learned=next;
+    learnedRoles=new Map(next.filter(x=>x.role).map(x=>[x.key,x.role]));
     matchLocal=FTAdaptive.matcher([...next,...personal.terms],resolveTag);
     learnedEpoch++;
     if(refresh){
@@ -192,6 +195,14 @@ const FTApp = (() => {
     for(const h of matchLocal(m,blocked.local))
       if(!hits.some(row=>row.tag===h.tag))hits.push(h);
   }
+  let learnedRoles=new Map();
+  function enrich(hits,m,blocked,cached){
+    cached.parts??=FTFacets.collect(m,FTAdaptive.valid);
+    FTFacets.supplement(m,hits,cached.parts,p=>FTAdaptive.covered(p,reserved)||blocked.local(p.word));
+  }
+  function classify(m,hits){
+    return FTFacets.suggest(FTVocab.classify(m,rules),hits);
+  }
   function preview(x){
     if(!eligible(x))return null;
     // Item-tag notifications can arrive while saveTx is still running.
@@ -201,7 +212,7 @@ const FTApp = (() => {
     let cached=previewCache.get(x);
     const prev=cached?.meta;
     if(!prev||cached.version!==version||prev.title!==m.title||prev.abstract!==m.abstract||
-       prev.tags.length!==m.tags.length||prev.tags.some((tag,i)=>tag!==m.tags[i])){
+       prev.types!==m.types||prev.tags.some((tag,i)=>tag!==m.tags[i])){
       const show=option("preview"),blocked=blockedFor(x.key);
       const hits=show?FT.propose(m,rules):[];
       cached={version,meta:m,show,blocked,base:personal.project(hits,m,blocked),allowClue:show&&!m.tags.length&&!hits.length};
@@ -213,16 +224,19 @@ const FTApp = (() => {
       const {blocked,base,show}=cached;
       const hits=base.slice();
       if(show)addLocal(hits,m,blocked);
+      if(show&&option("adaptive"))enrich(hits,m,blocked,cached);
       if(cached.allowClue&&!hits.length){
         const word=FTEditor.clue(m.title,m.abstract);
         if(word&&!personal.excluded.has(FTAdaptive.identity(word))&&!blocked.local(word))hits.push({tag:word,word,field:"title",picked:true,clue:true});
       }
-      const labels=FTInline.labels(m.tags,hits,activeTags);
+      const labels=FTInline.labels(m.tags,hits,activeTags,learnedRoles,m.types);
       if(m.tags.length){
         const owned=tagSet("autoWritten",x.key);
-        for(const r of labels)if(r.source==="saved"&&owned.has(r.tag))r.automatic=true;
+        for(const r of labels)if(r.source==="saved"){
+          if(owned.has(r.tag)&&!r.nativeAutomatic)r.automatic=true;
+        }
       }
-      Object.assign(cached,{hits,original:labels,epoch:learnedEpoch,layout:-1});
+      Object.assign(cached,{hits,original:labels,epoch:learnedEpoch,layout:-1,category:null});
     }
     if(cached.layout!==display.epoch){
       cached.labels=display.arrange(x,cached.original);
@@ -315,7 +329,7 @@ const FTApp = (() => {
     const hits=personal.project(FT.propose(m,rules),m,blocked);
     addLocal(hits,m,blocked);
     const citation=[x.firstCreator,x.getField("date",false,true),x.getField("DOI"),x.getField("publicationTitle",false,true)].filter(Boolean).join(" · ");
-    const classification=FTVocab.classify(m,rules);
+    const classification=classify(m,hits);
     const aliases=FTVocab.changes(m.tags,aliasMap).filter(a=>!blocked(a.to)&&!personal.denied(a.to)&&!personal.group(a.to));
     for(const {to,from} of aliases)if(!m.tags.includes(to)&&!hits.some(h=>h.tag===to))
       hits.push({tag:to,topic:FT.isTopic(to),picked:false,field:t("同义词","Alias"),word:from});
@@ -372,7 +386,9 @@ const FTApp = (() => {
         if(!running||automatic&&!pref("filing",false))break;
         const blocked=blockedFor(row.key);
         const paths=FTVocab.plan({...row,hits:row.hits.filter(h=>!blocked(h.tag)&&(!automatic||!h.learned))},topics,automatic);
-        if(!paths.length||!allowed.has(paths[0][0]))continue;
+        if(!paths.length)continue;
+        if(!allowed.has(paths[0][0])&&(automatic||row.classification.suggested!==paths[0][0]||
+          !learned.some(o=>o.word===paths[0][0])))continue;
         try{
           const x=await Zotero.Items.getAsync(row.id);
           if(!canSave(x,row)){skipped++;continue;}
@@ -537,7 +553,7 @@ const FTApp = (() => {
             if(!memo)return "";
             const m=memo.meta;
             if(topic===null){
-              memo.category??=FTVocab.classify(m,rules);
+              memo.category??=classify(m,memo.hits);
               return memo.category.name||t("待判断","Review");
             }
             const compact=tag=>topic?tag.split("/")[1]:tag;
@@ -603,7 +619,7 @@ const FTApp = (() => {
     last=[];
   }
   const publicApi={start,stop,t,display,resolveTag,editVocabulary,watchReview,learningStatus,pref,option,getVocab,saveRules,snapshot,write,undo,pdf,ai,panels,eligible,beginEdit,dismiss,
-    fileRows,rootName,template,setOption,settingsChanged,search:(r,q)=>FTVocab.search(personal.expand(r),q,lookup),badges:r=>FTInline.labels(r.meta.tags.map(resolveTag),r.hits,activeTags),
+    fileRows,rootName,template,setOption,settingsChanged,search:(r,q)=>FTVocab.search(personal.expand(r),q,lookup),badges:r=>FTInline.labels(r.meta.tags.map(resolveTag),r.hits,activeTags,learnedRoles),
     categories:()=>rules.filter(r=>r.category).map(r=>r.tag.split("/")[1]),
     undoCount:()=>last.length,all:async()=>(await Zotero.Items.getAll(Zotero.Libraries.userLibraryID,true,false)).filter(eligible)};
   return publicApi;

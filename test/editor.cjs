@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 const {test}=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
-const code=["rules","core","vocabulary","adaptive","personal","synonyms","learning","editor","display","inline","host"].map(n=>
+const code=["rules","core","vocabulary","facets","adaptive","personal","synonyms","learning","editor","display","inline","host"].map(n=>
   fs.readFileSync(path.join(__dirname,"../src",n+".js"),"utf8")).join("\n");
 function setup(onLearn){
   let info,notify;

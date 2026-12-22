@@ -1,5 +1,13 @@
 # 更新记录 · Changelog
 
+## v1.1.0 · 离线学习、分类与配色
+
+- 单篇题名和摘要可提供短标签。跨文献计票学习术语的用途，结合原有规则推荐分类和颜色。
+- 既有状态标签不参与学习。悬停可区分 Zotero 普通标签、自动标签和 FacetTags 建议。保留人工颜色、排序、合并和按篇纠正。
+- 词表随文库规模增长，设置页分批显示。自学分类需手动确认归档。
+
+FacetTags now learns recurring terms and their roles offline. It suggests short tags on first import, colors them by role and proposes categories for review. Native workflow tags remain intact. Hover over a tag to check its source.
+
 ## v1.0.0
 
 ### 2026-12-22 · 显示更新

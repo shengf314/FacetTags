@@ -5,9 +5,9 @@ import hashlib, json, zipfile, argparse, re
 base=Path(__file__).resolve().parent
 src=base/'src'
 dest=base/'dist'
-parts=('rules','core','vocabulary','adaptive','personal','synonyms','learning',
+parts=('rules','core','vocabulary','facets','adaptive','personal','synonyms','learning',
        'settings','quick','ui','filter','editor','selection','display','inline','host')
-tests=('core','classification','inline','filter','editor','selection','learning','synonyms','display')
+tests=('core','classification','inline','filter','editor','selection','learning','synonyms','display','facets')
 locales=('en-US','zh-CN')
 assets_list=('icon.svg','preferences.xhtml','preferences.js','preferences.css')
 
