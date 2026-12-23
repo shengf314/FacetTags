@@ -13,8 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {host: macos-15, version: '7.0.32'}
-          - {host: macos-15-intel, version: '7.0.32'}
+          - {host: macos-26, version: '7.0.32'}
+          - {host: macos-26, version: '11.0'}
     env:
       VERSION: ${{ matrix.version }}
     steps:
