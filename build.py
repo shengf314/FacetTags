@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Build a self-contained Zotero 10 package with Python 3, without network access."""
+"""Build a self-contained Zotero 7–11 package with Python 3, without network access."""
 from pathlib import Path
 import hashlib, json, zipfile, argparse, re
 base=Path(__file__).resolve().parent
 src=base/'src'
 dest=base/'dist'
-parts=('rules','core','vocabulary','facets','adaptive','personal','synonyms','learning',
+parts=('compat','rules','core','vocabulary','facets','adaptive','personal','synonyms','learning',
        'settings','quick','ui','filter','editor','selection','display','inline','host')
-tests=('core','classification','inline','filter','editor','selection','learning','synonyms','display','facets')
+tests=('compat','core','classification','inline','filter','editor','selection','learning','synonyms','display','facets')
 locales=('en-US','zh-CN')
 assets_list=('icon.svg','preferences.xhtml','preferences.js','preferences.css')
 

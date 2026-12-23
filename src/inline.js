@@ -10,7 +10,7 @@ const FTInline=(()=>{
   // Zotero keeps the library and an item-details deck for each reader alive.
   // Only the current tab needs an overlay. Native info callbacks still return
   // plain text immediately, including for panes Zotero builds in the background.
-  const inLibrary=w=>!w.Zotero_Tabs?.selectedID||w.Zotero_Tabs.selectedID==="zotero-pane";
+  const inLibrary=FTCompat.inLibrary;
   const css=`
     .ftag-line,.ftag-wrap { display:flex; align-items:center; min-width:0; gap:3px; line-height:1.34; }
     /* A single visible line of whole chips. The browser measures the actual text
@@ -153,7 +153,7 @@ const FTInline=(()=>{
   function element(d,name,cls){
     const el=d.createElementNS(html,name);el.className=cls;return el;
   }
-  function paint(d,list,pane,editor=null,expanded=false){
+  function paint(d,list,pane,editor=null,expanded=false,libraryView=undefined){
     const out=element(d,"span",pane?"ftag-wrap":"ftag-line");
     const limit=api.display.limit;
     if(expanded)out.dataset.ftExpanded="";
@@ -169,7 +169,7 @@ const FTInline=(()=>{
       api.display.paint(chip,r.tag);
       chip.setAttribute("role","button");
       if(pane)chip.tabIndex=0;
-      chip.setAttribute("aria-pressed",String(!!windows.get(d.defaultView)?.filter.has(r.tag)));
+      chip.setAttribute("aria-pressed",String(!!windows.get(d.defaultView)?.filter.has(r.tag,libraryView)));
       if(r.source!=="saved")chip.dataset.suggested="";
       if(r.automatic)chip.dataset.automatic="";
       if(r.source==="abstract")chip.dataset.abstract="";
@@ -207,9 +207,10 @@ const FTInline=(()=>{
     const id=node.closest(".row")?.id||"";
     const m=/-row-(\d+)$/.exec(id);
     if(!m)return;
-    return w.ZoteroPane?.itemsView?.getRow(Number(m[1]))?.ref;
+    const pane=node.closest("library-view")||FTCompat.library(w);
+    return pane?.itemsView?.getRow(Number(m[1]))?.ref;
   }
-  function controls(w,queue){
+  function filterBar(w,queue,pane){
     const d=w.document,t=api.t;
     const bar=element(d,"div","ftag-bar");
     const total=element(d,"span","ftag-total");
@@ -227,7 +228,7 @@ const FTInline=(()=>{
       const next=JSON.stringify(conditions);
       if(last!==next){
         last=next;
-        for(const chip of d.querySelectorAll(selector))
+        for(const chip of (pane.getElement?pane:d).querySelectorAll(selector))
           chip.setAttribute("aria-pressed",String(filter.has(chip.dataset.ftTag)));
         bar.replaceChildren();
         if(!conditions.length)bar.remove();
@@ -242,17 +243,41 @@ const FTInline=(()=>{
             token.dataset.ftCondition=tag;api.display.paint(token,tag);bar.append(token);
           }
           bar.append(total,button("ftag-clear",t("清除","Clear"),t("清除标签筛选并返回","Clear tag filters and return"),()=>filter.clear()));
-          d.getElementById("zotero-items-pane").before(bar);
+          FTCompat.element(w,pane,"zotero-items-pane")?.before(bar);
         }
       }
       if(conditions.length)total.textContent=count==null?"…":t(count+" 篇",count+(count===1?" paper":" papers"));
       queue();
     }
-    const filter=FTFilter.create(w,{resolveTag:api.resolveTag,listFor,render,visible:()=>inLibrary(w),fail(e){
+    const filter=FTFilter.create(w,{pane,resolveTag:api.resolveTag,listFor,render,visible:()=>inLibrary(w)&&FTCompat.library(w)===pane,fail(e){
       Zotero.logError(e);
       w.alert(t("标签筛选未完成，请重试。","Could not filter by tag. Please try again."));
     }});
-    const select=(chip,item)=>filter.toggle(chip.dataset.ftTag,chip.textContent,item?.id);
+    return {filter,bar};
+  }
+  function controls(w,queue){
+    const d=w.document,t=api.t,selector=".ftag-chip[data-ft-tag]";
+    const views=new Map();
+    function drop(pane,unloading=true){
+      const state=views.get(pane);
+      if(!state)return;
+      views.delete(pane);
+      state.filter.dispose(unloading);
+      state.bar.remove();
+    }
+    const filter={
+      has:(tag,pane=FTCompat.library(w))=>views.get(pane)?.filter.has(tag)??false,
+      invalidate(){for(const state of views.values())state.filter.invalidate();},
+      resume(){views.get(FTCompat.library(w))?.filter.resume();},
+      drop,
+      dispose(){for(const pane of views.keys())drop(pane,false);}
+    };
+    const select=(chip,item)=>{
+      const pane=chip.closest("library-view")||FTCompat.library(w);
+      if(!pane?.itemsView||pane!==FTCompat.library(w))return;
+      if(!views.has(pane))views.set(pane,filterBar(w,queue,pane));
+      return views.get(pane).filter.toggle(chip.dataset.ftTag,chip.textContent,item?.id);
+    };
     const editor=FTEditor.create(w,{element,t,beginEdit:api.beginEdit,select,listFor,dismiss:api.dismiss});
     const selection=FTSelection.create(w,api.fastSelection);
     const arrangement=FTDisplay.bind(w,{display:api.display,element,t,editor,listFor});
@@ -266,7 +291,7 @@ const FTInline=(()=>{
       }
       if(e.button>0)return;
       const keyboard=e.type.startsWith("key");
-      const box=chip.closest("info-box");
+      const box=chip.closest("info-box")||chip.closest("item-box");
       const editable=box&&box.editable!==false;
       if(keyboard&&e.key!=="Enter"&&e.key!==" "&&!(editable&&e.key==="F2"))return;
       // Stop the tree from changing selection on mousedown, dragging the row,
@@ -285,7 +310,7 @@ const FTInline=(()=>{
     for(const type of events)d.addEventListener(type,handle,true);
     return {filter,editor,dispose(){
       for(const type of events)d.removeEventListener(type,handle,true);
-      arrangement.dispose();selection.finish();editor.dispose();filter.dispose();bar.remove();
+      arrangement.dispose();selection.finish();editor.dispose();filter.dispose();
     }};
   }
   function connect(w){
@@ -297,7 +322,7 @@ const FTInline=(()=>{
     const lang=element(d,"link","ftag-lang");
     lang.setAttribute("rel","localization");lang.setAttribute("href","facettags.ftl");
     (d.head||d.documentElement).append(lang);
-    let frame=0,timeout=0,tree,observer,rowsDirty=true,checkItems=true;
+    let frame=0,timeout=0,tree,observer,legacyObserver,legacyPane,rowsDirty=true,checkItems=true;
     const seen=new WeakMap(),owners=new WeakMap();
     function queue(rows=true){
       if(rows){rowsDirty=true;checkItems=true;}
@@ -316,7 +341,8 @@ const FTInline=(()=>{
       frame=timeout=0;
       if(!api||w.closed||!windows.has(w))return;
       const library=inLibrary(w);
-      const current=library?d.getElementById("zotero-items-tree"):null;
+      const view=FTCompat.library(w);
+      const current=library?FTCompat.element(w,view,"zotero-items-tree"):null;
       if(tree!==current){
         observer?.disconnect();tree=current;
         if(tree){
@@ -355,16 +381,42 @@ const FTInline=(()=>{
           cell.append(line);seen.get(cell).line=line;
         }
       }
-      if(!infoID)return;
+
       ui.editor.reconcile();
-      const pane=library?(d.getElementById("zotero-item-pane")||d):
+      const pane=library?FTCompat.element(w,view,"zotero-item-pane"):
         d.getElementById(w.Zotero_Tabs.selectedID+"-context");
       if(!pane)return;
-      for(const row of pane.querySelectorAll(rowSelector)){
-        if(row.dataset.customRowId!==infoID)continue;
+      // Zotero 7.0 originally rebuilt the info table for each selection and
+      // had no custom row API. Watch only that pane and reuse its native layout.
+      if(!infoID&&legacyPane!==pane){
+        legacyObserver?.disconnect();
+        legacyPane=pane;
+        legacyObserver=new w.MutationObserver(batch=>{
+          if(batch.some(m=>!m.target.closest?.(".ftag-legacy-row")&&
+            (m.target.closest?.("#info-table")||[...m.addedNodes].some(n=>
+              n.matches?.("item-box,info-box,#info-table")||n.querySelector?.("#info-table")))))queue(false);
+        });
+        legacyObserver.observe(pane,{subtree:true,childList:true});
+      }
+      if(!infoID){
+        const box=pane.querySelector("item-box[data-pane='info'],info-box[data-pane='info']");
+        const table=box?.querySelector("#info-table");
+        if(!table)return;
+        const existing=table.querySelector(".ftag-legacy-row");
+        if(!api.eligible(box.item)){existing?.remove();return;}
+        if(!existing){
+          const row=element(d,"div","meta-row ftag-legacy-row");
+          const label=element(d,"div","meta-label"),key=element(d,"label","key");
+          key.textContent=api.t("文献标签","Paper tags");
+          label.append(key);row.append(label,element(d,"div","meta-data"));
+          table.prepend(row);
+        }
+      }
+      for(const row of pane.querySelectorAll(infoID?rowSelector:".ftag-legacy-row")){
+        if(infoID&&row.dataset.customRowId!==infoID)continue;
         const node=row.querySelector(".meta-data");
         if(!node)continue;
-        const box=row.closest("info-box");
+        const box=row.closest("info-box")||row.closest("item-box");
         const item=box?.item;
         const list=listFor(item);
         const editor=box?.editable!==false&&api.eligible(item)?ui.editor:null;
@@ -386,13 +438,19 @@ const FTInline=(()=>{
     },filter:ui.filter,dispose(){
       ui.dispose();
       observer?.disconnect();
+      legacyObserver?.disconnect();
       if(frame)w.cancelAnimationFrame(frame);
       if(timeout)w.clearTimeout(timeout);
       for(const n of d.querySelectorAll(".ftag-info-active"))n.classList.remove("ftag-info-active");
-      for(const n of d.querySelectorAll(".ftag-line,.ftag-wrap"))n.remove();
+      for(const n of d.querySelectorAll(".ftag-line,.ftag-wrap,.ftag-legacy-row"))n.remove();
       style.remove();lang.remove();
     }});
     queue();
+  }
+  function dropView(w,view){
+    const state=windows.get(w);
+    state?.filter.drop(view);
+    state?.queue();
   }
   function disconnect(w){
     const state=windows.get(w);windows.delete(w);
@@ -417,22 +475,25 @@ const FTInline=(()=>{
   function start(id,hooks){
     api=hooks;
     for(const w of Zotero.getMainWindows())connect(w);
-    infoID=Zotero.ItemPaneManager.registerInfoRow({
+    infoID=Zotero.ItemPaneManager?.registerInfoRow?.({
       rowID:"paperTags",pluginID:id,label:{l10nID:"facettags-info-label"},
       // Only the fallback field is single-line. Chips still wrap in their own container.
       position:"start",multiline:false,nowrap:true,editable:false,
       onItemChange({item,setEnabled}){setEnabled(api.eligible(item));queue(false);},
       onGetData({item}){queue(false);return text(listFor(item))||api.t("暂无标签","No tags");}
     });
-    columnID=Zotero.ItemTreeManager.registerColumn({
+    columnID=FTCompat.column({
       dataKey:"inlineTags",pluginID:id,enabledTreeIDs:["main"],label:api.t("文献标签","Paper tags"),
       width:"162",zoteroPersist:["width","hidden","sortDirection"],
       dataProvider:item=>text(listFor(item)),
       renderCell(index,data,column,first,doc){
+        // The initial 7.x renderer passes the owning tree but no document.
+        if(!doc?.createElementNS)doc=this.domEl.ownerDocument;
         const cell=element(doc,"span","cell "+column.className);
         cell.style.display="flex";cell.style.alignItems="center";
-        const list=listFor(doc.defaultView.ZoteroPane?.itemsView?.getRow(index)?.ref);
-        if(list.length)cell.append(paint(doc,list,false));else cell.textContent=data||"";
+        const view=this?.getRow?this:FTCompat.library(doc.defaultView)?.itemsView;
+        const list=listFor(view?.getRow(index)?.ref);
+        if(list.length)cell.append(paint(doc,list,false,null,false,view?.domEl?.closest("library-view")||undefined));else cell.textContent=data||"";
         return cell;
       }
     });
@@ -441,8 +502,8 @@ const FTInline=(()=>{
   function stop(){
     for(const w of [...windows.keys()])disconnect(w);
     if(infoID)Zotero.ItemPaneManager.unregisterInfoRow(infoID);
-    if(columnID)Zotero.ItemTreeManager.unregisterColumn(columnID);
+    if(columnID)FTCompat.removeColumn(columnID);
     infoID=columnID=api=null;
   }
-  return {start,stop,connect,disconnect,queue,changed,refresh,layout,labels,text,tabSelected};
+  return {start,stop,connect,disconnect,dropView,queue,changed,refresh,layout,labels,text,tabSelected};
 })();

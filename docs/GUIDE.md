@@ -4,13 +4,13 @@
 
 **在 Zotero 里给论文找关键词，用关键词找回论文。**
 
-Zotero 10.0.x 桌面版 · 免费开源 · [MPL-2.0](../LICENSE) · 中文 / English · [English quick start](#english-quick-start) · [隐私说明](../PRIVACY.md) · [更新记录](../CHANGELOG.md) · [本地构建](BUILD.md)
+Zotero 7–11 桌面版 · 免费开源 · [MPL-2.0](../LICENSE) · 中文 / English · [English quick start](#english-quick-start) · [隐私说明](../PRIVACY.md) · [更新记录](../CHANGELOG.md) · [本地构建](BUILD.md)
 
 导入论文后，在右侧「信息」查看离线建议。先点 `SIBs`，再点 `XRD`，主列表就会只显示同时匹配两个词的论文。即使没有写入标签，也能这样筛选。
 
 ![Zotero 主窗口按 SIBs 和 XRD 筛选出三篇示例论文，右侧显示可编辑的标签](images/library-zh.png)
 
-**安装**　[下载 v1.1.0 安装包](https://github.com/shengf314/FacetTags/releases/download/v1.1.0/FacetTags-1.1.0.xpi)，在 Zotero「工具 → 插件 → 齿轮 → 从文件安装插件」中选择下载的 `.xpi` 文件。
+**安装**　[下载 v1.2.0 安装包](https://github.com/shengf314/FacetTags/releases/download/v1.2.0/FacetTags-1.2.0.xpi)，在 Zotero「工具 → 插件 → 齿轮 → 从文件安装插件」中选择下载的 `.xpi` 文件。
 
 也可在 [Zotero 插件市场](https://github.com/syt2/zotero-addons/blob/main/doc/README-CN.md) 或 [中文社区插件商店](https://zotero-chinese.com/plugins/) 搜索 `FacetTags` 安装。在「设置 → FacetTags」管理词表与自动化。离线功能无需 API 密钥或额外软件。
 
@@ -121,7 +121,7 @@ Zotero 10.0.x 桌面版 · 免费开源 · [MPL-2.0](../LICENSE) · 中文 / Eng
 
 ## 安装与词表设置
 
-1. 打开 Zotero 的「工具 → 插件」，点齿轮，选择「从文件安装插件」，选中 `FacetTags-1.1.0.xpi`。
+1. 打开 Zotero 的「工具 → 插件」，点齿轮，选择「从文件安装插件」，选中 `FacetTags-1.2.0.xpi`。
 2. 右键选中的文献，点「FacetTags · 文献分类与标签…」直接管理分类与标签。单篇时隐藏批量操作，多篇时可点「筛选」展开条件。
 3. 在 Zotero「设置」左栏下方选择「FacetTags」，或在管理窗口点「设置」。显示与归档开关即时生效。展开「标签词表」，选择「电池材料」「临床与公卫」或「社科」，点「加入词表」后再点「保存词表」。也可自行编写、导入或导出 JSON 词表。保存设置不会整理旧文献。
 4. 点题名可在 Zotero 中定位文献。装入电池词表后，可在检索框尝试 `高钠 液滴`、`P2 Sb`，也可在「文献分类」中按主类筛选。
@@ -202,7 +202,7 @@ Method/Remote sensing = satellite remote sensing
 
 **Visibility and color.** In Info, drag a tag onto another tag to change its position on this paper, or use Alt + Left/Right. Right-click (Shift + F10) to prioritize a tag across My Library or choose a color from eight presets or a six-digit hex value. A paper's custom order takes precedence until you reset it. Choose 1–8 visible tags in Settings → FacetTags (default 4). Expand the list in Info to see the rest. All tags remain available for filtering. These preferences are local. If you installed a local test build, install the official XPI manually once.
 
-FacetTags is free and open source under the [Mozilla Public License 2.0](../LICENSE). [Download the v1.1.0 XPI](https://github.com/shengf314/FacetTags/releases/download/v1.1.0/FacetTags-1.1.0.xpi). You can also search for `FacetTags` in the [Zotero Add-on Market](https://github.com/syt2/zotero-addons) or the [Chinese community catalog](https://zotero-chinese.com/plugins/). Offline features work without a model. Third-party model providers may charge for requests.
+FacetTags is free and open source under the [Mozilla Public License 2.0](../LICENSE). [Download the v1.2.0 XPI for Zotero 7–11](https://github.com/shengf314/FacetTags/releases/download/v1.2.0/FacetTags-1.2.0.xpi). You can also search for `FacetTags` in the [Zotero Add-on Market](https://github.com/syt2/zotero-addons) or the [Chinese community catalog](https://zotero-chinese.com/plugins/). Offline features work without a model. Third-party model providers may charge for requests.
 
 **Adaptive vocabulary → Suggested merges** shows possible aliases from an offline bilingual glossary, spelling variants and explicit definitions in titles and abstracts. Choose a spelling such as **SIBs**, or select **＋ Custom** and enter your own. The choice is a draft until you click **Merge**. All other forms remain searchable in FacetTags. Use **Merged** to edit or undo a decision. “New alias” marks a name from the glossary that may be new to the library. Click **Merge** to confirm a group or **Ignore** to skip it locally. Ignoring keeps the individual tags. Restore ignored suggestions in the same section. This feature never renames native tags or contacts a model.
 
@@ -212,7 +212,7 @@ In **Settings → FacetTags → Adaptive vocabulary**, select × beside a term t
 
 Saved tags remain intact. Corrections, dismissals and native tag removals observed while the plugin runs are remembered locally per paper. Unrecorded changes from before installation or while disabled cannot be reconstructed. Switching learning off hides its suggestions and stops indexing. The local cache stays available for the next run.
 
-Install `FacetTags-1.1.0.xpi` through Tools → Plugins → Install Plugin From File in Zotero 10.0.x. **Highlight the selected row first** is on by default. A regular click selects a paper before refreshing Info. It works with the built-in Zotero list and requires no extra plugins, vocabulary packs or API keys. To restore the original timing, turn it off in **Settings → FacetTags → Display and filing**. Updates respect a saved opt-out.
+Install `FacetTags-1.2.0.xpi` through Tools → Plugins → Install Plugin From File in Zotero 7–11. Filters on separate Zotero 11 library tabs are independent. **Highlight the selected row first** is on by default. A regular click selects a paper before refreshing Info. It works with the built-in Zotero list and requires no extra plugins, vocabulary packs or API keys. To restore the original timing, turn it off in **Settings → FacetTags → Display and filing**. Updates respect a saved opt-out.
 
 In **Info → Paper tags**, hover over a suggested keyword (◇) and click × to dismiss it on this paper. Local exclusions survive restarts and metadata changes. Use ＋ to add it back manually. For a tag automatically saved by this plugin since version 0.7 (◆), × also removes that native tag from this paper. Manually saved tags and older tags with uncertain origin have no removal button. Local exclusions do not sync between devices.
 
@@ -230,6 +230,6 @@ Use **Classify** to preview a primary collection and up to two topic subcollecti
 
 ## 技术参考
 
-[Zotero 10 插件变更](https://www.zotero.org/support/dev/zotero_10_for_developers) · [Zotero 插件开发与更新清单](https://www.zotero.org/support/dev/zotero_7_for_developers) · [OpenAI Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) · [Ollama 兼容接口](https://docs.ollama.com/api/openai-compatibility)
+[Zotero 11 多文库页](https://www.zotero.org/support/dev/zotero_11_for_developers) · [Zotero 10 插件变更](https://www.zotero.org/support/dev/zotero_10_for_developers) · [Zotero 插件开发与更新清单](https://www.zotero.org/support/dev/zotero_7_for_developers) · [OpenAI Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) · [Ollama 兼容接口](https://docs.ollama.com/api/openai-compatibility)
 
 同类项目中，[ZotFlag](https://pmartinolli.github.io/ZotFlag/) 展示了本地表格匹配，[Auto-Tag](https://github.com/shaexys/zotero-auto-tag) 使用层级词表限制模型结果，[Actions & Tags](https://github.com/windingwind/zotero-actions-tags) 支持事件驱动的标签操作。本项目独立实现，不依赖这些插件。

@@ -138,7 +138,7 @@ const FTDisplay=(()=>{
     function start(chip,e,item){
       done();
       if(e.button!==0||!item||e.detail>1||e.ctrlKey||e.metaKey)return;
-      const box=chip.closest("info-box");
+      const box=(chip.closest("info-box")||chip.closest("item-box"));
       drag={chip,box,item,list:listFor(item),x:e.clientX,y:e.clientY,tag:chip.dataset.ftTag};
       // Capture at the window before the document suppresses Zotero's native item selection.
       w.addEventListener("mousemove",move,true);w.addEventListener("mouseup",finish,true);
@@ -184,7 +184,7 @@ const FTDisplay=(()=>{
     }
     function show(chip){
       cancel();editor.cancelClick();
-      const box=chip.closest("info-box"),item=box?.item,tag=chip.dataset.ftTag;
+      const box=(chip.closest("info-box")||chip.closest("item-box")),item=box?.item,tag=chip.dataset.ftTag;
       if(!item||box.editable===false)return;
       const state={chip,box,item,list:listFor(item)};
       const panel=menu=element(d,"div","ftag-chooser");
@@ -256,7 +256,7 @@ const FTDisplay=(()=>{
       if(e.key==="ContextMenu"||e.shiftKey&&e.key==="F10"){stop(e);show(chip);return;}
       if(!e.altKey||!["ArrowLeft","ArrowRight"].includes(e.key))return;
       stop(e);editor.cancelClick();
-      const box=chip.closest("info-box"),item=box?.item;
+      const box=(chip.closest("info-box")||chip.closest("item-box")),item=box?.item;
       if(!item||box.editable===false)return;
       const tag=chip.dataset.ftTag,list=listFor(item),at=list.findIndex(r=>r.tag===tag);
       if(at>=0&&display.move(item,list,tag,at+(e.key==="ArrowLeft"?-1:1))){

@@ -60,7 +60,7 @@ const FTEditor=(()=>{
     }
     function edit(chip){
       cancelClick();
-      const box=chip.closest("info-box"),item=box?.item;
+      const box=(chip.closest("info-box")||chip.closest("item-box")),item=box?.item;
       if(!item||box.editable===false)return;
       const original=chip.dataset.ftTag;
       const edit=beginEdit(item,original);
@@ -110,7 +110,10 @@ const FTEditor=(()=>{
       input.focus();input.select();
     }
     function click(chip,e,item){
-      if(e.type==="dblclick"||e.key==="F2"||e.type==="click"&&pending?.chip===chip){
+      const box=chip.closest("info-box")||chip.closest("item-box");
+      const tag=chip.dataset.ftTag,tab=w.Zotero_Tabs?.selectedID;
+      if(e.type==="dblclick"||e.key==="F2"||e.type==="click"&&pending?.box===box&&
+         pending?.item===item&&pending?.tag===tag&&pending?.tab===tab){
         edit(chip);return;
       }
       if(e.type!=="click"||e.detail>1)return;
@@ -118,9 +121,15 @@ const FTEditor=(()=>{
       // Only defer a single click in the editable Info pane. The list is immediate.
       const timer=w.setTimeout(()=>{
         pending=null;
-        if(chip.isConnected&&chip.closest("info-box")?.item===item)select(chip,item);
+        if(!box||box.item!==item||w.Zotero_Tabs?.selectedID!==tab)return;
+        // A vocabulary refresh may replace the badges during double-click detection.
+        // Only accept a replacement still shown for this exact paper, pane and tag.
+        const current=chip.isConnected?chip:box.isConnected&&
+          [...box.querySelectorAll(".ftag-wrap .ftag-chip")].find(n=>n.dataset.ftTag===tag);
+        if(current&&current.dataset.ftTag===tag&&
+           (current.closest("info-box")||current.closest("item-box"))===box)select(current,item);
       },500);
-      pending={timer,chip};
+      pending={timer,box,item,tag,tab};
     }
     function addButton(out){
       const add=element(d,"button","ftag-add");
@@ -147,7 +156,7 @@ const FTEditor=(()=>{
       remove.addEventListener("click",async e=>{
         e.stopPropagation();e.preventDefault();cancelClick();
         if(e.detail>1||remove.disabled||!slot.isConnected)return;
-        const box=slot.closest("info-box"),item=box?.item;
+        const box=(slot.closest("info-box")||slot.closest("item-box")),item=box?.item;
         if(!item||box.editable===false||listFor(item)!==list)return;
         remove.disabled=true;
         try{await dismiss(item,r.tag);}

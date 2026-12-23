@@ -1,5 +1,15 @@
 # 更新记录 · Changelog
 
+## v1.2.0 · Zotero 7–11 兼容性
+
+- 同一个安装包支持 Zotero 7–11 桌面版。早期 Zotero 7 使用兼容菜单、标签列和信息栏。
+- 修复 Zotero 7–9 中点击标签后列表未筛选的问题。Zotero 11 的每个文库页单独保存筛选条件，关闭页签时释放对应的监听器。
+- 后台词表刷新时，信息栏单击会重新核对当前文献和标签。切换页签后，延迟点击会取消。
+
+在 Windows x64 的 Zotero 7.0、7.0.32、8.0、8.0.4、9.0、9.0.6、10.0、10.0.11 和 11.0 中验证了标签显示、筛选、编辑和设置。macOS 与 Linux 尚未实测。
+
+One package supports Zotero 7–11. This update restores tag filtering on 7–9, supports the original Zotero 7 menus and Info pane, and keeps each Zotero 11 library tab's filters separate.
+
 ## v1.1.0 · 离线学习、分类与配色
 
 - 单篇题名和摘要可提供短标签。跨文献计票学习术语的用途，结合原有规则推荐分类和颜色。

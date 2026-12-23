@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 const {test}=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
-const code=["rules","core","vocabulary","facets","adaptive","personal","synonyms","learning","editor","display","inline","host"].map(n=>
+const code=["compat","rules","core","vocabulary","facets","adaptive","personal","synonyms","learning","editor","display","inline","host"].map(n=>
   fs.readFileSync(path.join(__dirname,"../src",n+".js"),"utf8")).join("\n");
 function setup(onLearn){
   let info,notify;
@@ -224,6 +224,23 @@ test("No-match preview uses a short title clue only and respects preview setting
   await app.beginEdit(a,"DICOM").save("医学影像");
   assert.equal(read(a),"医学影像");assert.equal(a.writes,1);
   data.set("facettags.preview",false);assert.equal(read(item("Building DICOM archives")),"暂无标签");
+});
+test("Deferred clicks survive a badge redraw on the same paper but never follow a tab change",()=>{
+  const {editor}=setup();
+  let callback;
+  const w={document:{},Zotero_Tabs:{selectedID:"a"},setTimeout:fn=>{callback=fn;return 1;},clearTimeout(){}};
+  const item={},selected=[],box={item,isConnected:true,querySelectorAll:()=>[newChip]};
+  const make=()=>({dataset:{ftTag:"NASICON"},isConnected:true,closest:()=>box});
+  const old=make(),newChip=make();
+  const e=editor.create(w,{select:chip=>selected.push(chip)});
+  const click=chip=>e.click(chip,{type:"click",detail:1},item);
+  click(old);old.isConnected=false;callback();
+  assert.deepEqual(selected,[newChip]);
+  click(newChip);w.Zotero_Tabs.selectedID="b";callback();
+  assert.equal(selected.length,1);
+  click(old);newChip.dataset.ftTag="Other";callback();
+  assert.equal(selected.length,1);
+  e.dispose();
 });
 test("A single Info click filters once, while double click and F2 edit without filtering",()=>{
   const {editor}=setup();

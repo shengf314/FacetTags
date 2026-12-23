@@ -2,7 +2,7 @@
 
 在 Zotero 里离线学习文库术语，推荐分类，按研究对象、方法和指标等给标签配色。
 
-Zotero 10.0.x · 免费开源 · [MPL-2.0](LICENSE) · [English guide](docs/GUIDE.md#english-quick-start)
+Zotero 7–11 · 免费开源 · [MPL-2.0](LICENSE) · [English guide](docs/GUIDE.md#english-quick-start)
 
 https://github.com/user-attachments/assets/39a44ea8-1435-4790-a7be-8b9d5ba0ae08
 
@@ -13,7 +13,7 @@ https://github.com/user-attachments/assets/39a44ea8-1435-4790-a7be-8b9d5ba0ae08
 
 ## 安装
 
-[下载 v1.1.0 安装包](https://github.com/shengf314/FacetTags/releases/download/v1.1.0/FacetTags-1.1.0.xpi)，在 Zotero「工具 → 插件 → 齿轮 → 从文件安装插件」中选择下载的 `.xpi` 文件。
+[下载 v1.2.0 安装包](https://github.com/shengf314/FacetTags/releases/download/v1.2.0/FacetTags-1.2.0.xpi)，在 Zotero「工具 → 插件 → 齿轮 → 从文件安装插件」中选择下载的 `.xpi` 文件。
 
 已装正式版可在 Zotero 插件管理器中检查更新。本地试用版请手动覆盖安装一次。
 

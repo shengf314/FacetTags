@@ -14,7 +14,7 @@ const FTSelection=(()=>{
       w.clearTimeout(job.afterPaint);
       // Zotero owns skipRender while another tab is active. It consumes
       // _pendingRender itself when the user returns to the library.
-      if(w.closed||w.Zotero_Tabs?.selectedID!=="zotero-pane")return;
+      if(w.closed||!FTCompat.inLibrary(w)||w.Zotero_Tabs?.selectedID!==job.tabID)return;
       try{
         if(!pane.skipRender)return;
         pane.skipRender=false;
@@ -25,25 +25,27 @@ const FTSelection=(()=>{
     }
     function onMouseDown(e){
       if(pending||e.button!==0||e.detail!==1||e.defaultPrevented||e.shiftKey||e.altKey||e.ctrlKey||e.metaKey)return;
-      const cell=e.target?.closest?.("#zotero-items-tree .row > .cell");
-      if(!cell||!enabled()||w.Zotero_Tabs?.selectedID!=="zotero-pane")return;
+      const cell=e.target?.closest?.("#zotero-items-tree .row > .cell, .zotero-items-tree .row > .cell");
+      if(!cell||!enabled()||!FTCompat.inLibrary(w))return;
+      const library=FTCompat.library(w),tabID=w.Zotero_Tabs?.selectedID;
+      if(!library||!tabID||library.tabID&&library.tabID!==tabID)return;
       if(e.target.closest("button,a,input,textarea,select,[role=button],.clickable,.twisty,.tag-swatch,[contenteditable=true]"))return;
       const row=cell.parentElement;
       const idx=/-row-(\d+)$/.exec(row.id);
-      const view=w.ZoteroPane?.itemsView;
+      const view=library.itemsView;
       if(!idx||!view||typeof view.getRow!=="function"||typeof view.selection?.isSelected!=="function"||
          view.viewMode==="duplicates"||view.selection.count!==1||
          view.selection.selectEventsSuppressed||view.selection.isSelected(+idx[1]))return;
       const item=view.getRow(+idx[1])?.ref;
       if(typeof item?.isRegularItem!=="function"||!item.isRegularItem()||item.isFeedItem||item.deleted)return;
-      const pane=d.getElementById("zotero-item-details");
-      const host=d.getElementById("zotero-item-pane");
-      if(!host||host.getAttribute("collapsed")==="true"||host.contains(d.activeElement)||
-         !pane?.initialized||pane.tabID!=="zotero-pane"||typeof pane.item?.isRegularItem!=="function"||!pane.item.isRegularItem()||
+      const pane=FTCompat.element(w,library,"zotero-item-details");
+      const host=FTCompat.element(w,library,"zotero-item-pane");
+      if(!host||host.collapsed||host.getAttribute("collapsed")==="true"||host.contains(d.activeElement)||
+         !pane?.initialized||pane.tabID!==tabID||typeof pane.item?.isRegularItem!=="function"||!pane.item.isRegularItem()||
          pane.skipRender!==false||pane._pendingRender!==false||typeof pane.render!=="function"||
          pane.extraItems?.length||pane.querySelector(".ftag-edit"))return;
       // Never leave the old article's editing controls clickable during a switch.
-      const job=pending={pane};
+      const job=pending={pane,tabID};
       try{
         pane.skipRender=true;
         job.fallback=w.setTimeout(()=>finish(job),48);

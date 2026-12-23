@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 function openFacetPanel(w,items,app,searchLibrary=false){
   const d=w.document, t=app.t, pageSize=8;
+  const libraryView=w.ZoteroPane.libraryView;
   if(d.getElementById("facet-tags"))return;
   function h(parent,name,cls="",text=""){
     const node=d.createElementNS("http://www.w3.org/1999/xhtml",name);
@@ -139,7 +140,8 @@ function openFacetPanel(w,items,app,searchLibrary=false){
   const deeper=()=>app.pref("topics",true);
   async function go(row){
     if(closed||busy)return;
-    const ok=await w.ZoteroPane.selectItem(row.id,{inLibraryRoot:true});
+    if(libraryView&&!libraryView.loaded)return;
+    const ok=await w.ZoteroPane.selectItem(row.id,{inLibraryRoot:true,libraryView});
     if(ok!==false){dialog.close();cleanup();}else say(t("条目不可用","Item unavailable"),true);
   }
   function locate(p,row){

@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: MPL-2.0
-// A window-local filter over the items Zotero already supplies to its main tree.
+// A library-view-local filter over the items Zotero already supplies to its main tree.
 // Compare qualified tags (including historic names), never the abbreviated chip text.
 const FTFilter=(()=>{
   const key=tag=>FT.canon(FT.mappedTag(tag));
   function matches(labels,conditions,resolve=tag=>tag){
     return conditions.every(k=>labels.some(r=>key(resolve(r.tag))===k));
   }
-  function create(w,{listFor,render,fail,visible=()=>true,resolveTag=tag=>tag}){
+  // Older item trees expose a single row. Do not borrow another tab's row.
+  const rowsOf=view=>view.collectionTreeRows??(view.collectionTreeRow?[view.collectionTreeRow]:[]);
+  function create(w,{listFor,render,fail,visible=()=>true,resolveTag=tag=>tag,pane=w.ZoteroPane}){
     const selected=new Map();
     let session=null,disposed=false,work=Promise.resolve(),timer=0;
-    const current=s=>s&&s.view.collectionTreeRows.length===1&&s.view.collectionTreeRows[0]===s.row;
+    const current=s=>s&&rowsOf(s.view).length===1&&rowsOf(s.view)[0]===s.row;
     function update(){
       if(!disposed)render([...selected.values()].map(({tag,label})=>{
         const target=resolveTag(tag);
@@ -61,13 +63,14 @@ const FTFilter=(()=>{
       return result;
     }
     function snapshot(pane){
-      const view=pane.itemsView,rows=view.collectionTreeRows;
+      const view=pane.itemsView,rows=rowsOf(view);
       return {id:rows[0]?.id,selection:view.getSelectedItems(true),
         query:rows[0]?.searchText||"",mode:rows[0]?.searchMode,
         tags:[...(rows[0]?.tags||[])]};
     }
     function nativeFilters(pane,row,query,mode,tags){
-      const box=w.document.getElementById("zotero-tb-search")?.searchTextbox;
+      const search=pane.getElement?pane.getElement("zotero-tb-search"):w.document.getElementById("zotero-tb-search");
+      const box=search?.searchTextbox;
       if(box)box.value=query;
       row.setSearch(query,mode);
       pane.tagSelector?.clearTagSelection();
@@ -75,15 +78,17 @@ const FTFilter=(()=>{
       row.setTags(new Set(tags));
     }
     async function begin(){
-      const pane=w.ZoteroPane,view=pane.itemsView,previous=snapshot(pane);
+      const view=pane?.itemsView;
+      if(!view||!pane.collectionsView)return;
+      const previous=snapshot(pane);
       const library=Zotero.Libraries.userLibraryID,id="L"+library;
-      if(view.collectionTreeRows.length!==1||previous.id!==id)await pane.collectionsView.selectLibrary(library);
+      if(rowsOf(view).length!==1||previous.id!==id)await pane.collectionsView.selectLibrary(library);
       if(disposed)return;
-      const [row]=view.collectionTreeRows;
-      if(view.collectionTreeRows.length!==1||row?.id!==id||typeof row.getItems!=="function")return;
+      const [row]=rowsOf(view);
+      if(rowsOf(view).length!==1||row?.id!==id||typeof row.getItems!=="function")return;
       const s={pane,view,row,previous,original:Object.getOwnPropertyDescriptor(row,"getItems")};
-      // Zotero 10 supports native search text and saved tags, but no predicate
-      // for previews. Decorate just this window's current library row while active.
+      // Zotero supports native search text and saved tags, but no predicate
+      // for previews. Decorate just this view's current library row while active.
       const getItems=row.getItems;
       s.filtered=async function(...args){
         const items=await getItems.apply(this,args);
@@ -104,13 +109,13 @@ const FTFilter=(()=>{
         await pane.collectionsView.selectByID(previous.id);
         if(disposed)return;
       }
-      const row=view.collectionTreeRows[0];
-      const back=row?.id===previous.id&&view.collectionTreeRows.length===1;
+      const row=rowsOf(view)[0];
+      const back=row?.id===previous.id&&rowsOf(view).length===1;
       if(back&&(previous.query||previous.tags.length)){
         nativeFilters(pane,row,previous.query,previous.mode,previous.tags);
         await view.refresh();
       }else if(current(s))await view.refresh();
-      if(back&&row===view.collectionTreeRows[0]&&previous.selection.length)
+      if(back&&row===rowsOf(view)[0]&&previous.selection.length)
         await view.selectItems(previous.selection,true);
     }
     function enqueue(fn){
@@ -162,10 +167,10 @@ const FTFilter=(()=>{
     function resume(){
       if(session?.deferred&&visible())invalidate();
     }
-    function dispose(){
+    function dispose(unloading=false){
       disposed=true;
       const s=release();
-      if(current(s)&&!w.closed)s.view.refresh().catch(e=>Zotero.logError(e));
+      if(!unloading&&current(s)&&!w.closed)s.view.refresh().catch(e=>Zotero.logError(e));
     }
     return {toggle,clear:()=>enqueue(reset),invalidate,resume,dispose,has:tag=>selected.has(key(resolveTag(tag)))};
   }

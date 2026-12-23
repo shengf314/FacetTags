@@ -75,7 +75,7 @@ const FTApp = (() => {
     changed(){
       if(!running)return;
       FTInline.layout();
-      Zotero.ItemTreeManager.refreshColumns();
+      FTCompat.refresh();
     }});
   function configurePersonal(){
     personal=FTPersonal.compile(edits,activeTags,option("adaptive"));
@@ -133,7 +133,7 @@ const FTApp = (() => {
     // Re-rank in-memory votes. No new scan, metadata changes or writes.
     learner?.enqueue([]);
     FTInline.changed();
-    Zotero.ItemTreeManager.refreshColumns();
+    FTCompat.refresh();
     settingsChanged("adaptive");
   }
   function personalKey(){return cacheKey().replace("adaptiveV1.","adaptiveEditsV1.");}
@@ -150,7 +150,7 @@ const FTApp = (() => {
       // Counts affect tooltips only. Do not invalidate the entire item tree for them.
       if(changed){
         FTInline.changed();
-        Zotero.ItemTreeManager.refreshColumns();
+        FTCompat.refresh();
       }else FTInline.queue();
     }
   }
@@ -165,7 +165,7 @@ const FTApp = (() => {
     const metadata=x=>eligible(x)?meta(x):null;
     learner=FTLearning.create({
       window:()=>Zotero.getMainWindow(),
-      blocked:w=>panels.size>0||!!(w.Zotero_Tabs?.selectedID&&w.Zotero_Tabs.selectedID!=="zotero-pane")||
+      blocked:w=>panels.size>0||!FTCompat.inLibrary(w)||
         !!w.document?.querySelector(".ftag-edit"),
       ids:()=>Zotero.Items.getAll(Zotero.Libraries.userLibraryID,true,false,true),
       read:id=>{
@@ -251,7 +251,7 @@ const FTApp = (() => {
   function refreshItem(x){
     editing.delete(x);
     previewCache.delete(x);
-    if(running){FTInline.refresh();Zotero.ItemTreeManager.refreshColumns();}
+    if(running){FTInline.refresh();FTCompat.refresh();}
   }
   function dismiss(item,tag){
     const id=item?.id,key=item?.key;
@@ -346,7 +346,7 @@ const FTApp = (() => {
     if(name==="adaptive"){configurePersonal();learn();publish(learned,false,true);}
     if(name==="adaptive"||name==="preview"){
       version++;
-      Zotero.ItemTreeManager.refreshColumns();
+      FTCompat.refresh();
       FTInline.refresh();
     }
     settingsChanged(name);
@@ -358,7 +358,7 @@ const FTApp = (() => {
     version++;rules=next;updateIndex();review([]);
     publish(learned,false,true);learner?.enqueue([]);
     cancelPending();
-    Zotero.ItemTreeManager.refreshColumns();
+    FTCompat.refresh();
     FTInline.refresh();
     settingsChanged("rules");
   }
@@ -546,7 +546,7 @@ const FTApp = (() => {
     try{learn();}catch(e){Zotero.logError(e);}
     try{FTInline.start(id,{display,resolveTag,fastSelection:()=>option("fastSelection"),t,preview,eligible,beginEdit,dismiss});}catch(e){Zotero.logError(e);}
     for(const [key,topic,label] of [["class",null,t("建议分类","Suggested category")],["topics",true,t("研究问题","Research topics")],["features",false,t("特征标签","Feature tags")]]){
-      const k=Zotero.ItemTreeManager.registerColumn({dataKey:"facetTags"+key,label,pluginID:id,enabledTreeIDs:["main"],
+      const k=FTCompat.column({dataKey:"facetTags"+key,label,pluginID:id,enabledTreeIDs:["main"],
         dataProvider:item=>{
           try{
             const memo=preview(item);
@@ -564,14 +564,20 @@ const FTApp = (() => {
         }});
       columns.push(k);
     }
-    for (const [n,target] of ["main/menubar/tools","main/library/item"].entries()){
+    const label=t("FacetTags · 文献分类与标签…","FacetTags · Classify & tag…");
+    const open=(w,items,tools)=>{
+      if(!w||w.closed||!FTCompat.library(w))return;
+      const selected=items??w.ZoteroPane.getSelectedItems();
+      openFacetPanel(w,Array.from(selected||[]).filter(eligible),publicApi,tools);
+    };
+    if(!Zotero.MenuManager?.registerMenu)FTCompat.legacyMenus(label,open);
+    else for(const [n,target] of ["main/menubar/tools","main/library/item"].entries()){
       const handle=Zotero.MenuManager.registerMenu({menuID:"facettags-"+n,pluginID:id,target,menus:[{
         menuType:"menuitem",
-        onShowing(_e,c){c.menuElem.setAttribute("label",t("FacetTags · 文献分类与标签…","FacetTags · Classify & tag…"));},
+        onShowing(_e,c){c.menuElem.setAttribute("label",label);},
         onCommand(e,c){
-          const w=c.menuElem?.ownerGlobal||e.target.ownerGlobal||Zotero.getMainWindow();
-          const items=c.items||w.ZoteroPane.getSelectedItems();
-          openFacetPanel(w,Array.from(items).filter(eligible),publicApi,n===0);
+          const node=c.menuElem||e.target;
+          open(node?.ownerDocument?.defaultView||node?.documentGlobal||node?.ownerGlobal||Zotero.getMainWindow(),c.items,n===0);
         }
       }]});
       menus.push(handle);
@@ -613,9 +619,9 @@ const FTApp = (() => {
     running=false;cancelPending();reviewers.clear();review([]);learner?.stop();learner=null;publish([]);
     if(observer)Zotero.Notifier.unregisterObserver(observer);
     for(const close of [...panels])close();
-    FTInline.stop();
+    FTCompat.stopMenus();FTInline.stop();
     for(const k of menus.splice(0))if(k)Zotero.MenuManager.unregisterMenu(k);
-    for(const k of columns.splice(0))if(k)Zotero.ItemTreeManager.unregisterColumn(k);
+    for(const k of columns.splice(0))if(k)FTCompat.removeColumn(k);
     last=[];
   }
   const publicApi={start,stop,t,display,resolveTag,editVocabulary,watchReview,learningStatus,pref,option,getVocab,saveRules,snapshot,write,undo,pdf,ai,panels,eligible,beginEdit,dismiss,
@@ -632,5 +638,7 @@ async function startup({id}){
   await FTSettings.start(id,FTApp);
 }
 function shutdown(){FTSettings.stop();FTApp.stop();}
-function onMainWindowLoad({window}){FTInline.connect(window);}
-function onMainWindowUnload({window}){FTInline.disconnect(window);}
+function onMainWindowLoad({window}){FTCompat.attachMenus(window);FTInline.connect(window);}
+function onLibraryViewLoad({window}){FTInline.connect(window);}
+function onLibraryViewUnload({window,libraryView}){FTInline.dropView(window,libraryView);}
+function onMainWindowUnload({window}){FTCompat.detachMenus(window);FTInline.disconnect(window);}

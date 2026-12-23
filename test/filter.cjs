@@ -33,8 +33,46 @@ function setup(root=false,visible=()=>true,resolveTag){
   const w={ZoteroPane:pane,document:{getElementById:()=>({searchTextbox:box})},setTimeout,clearTimeout};
   const f=FTFilter.create(w,{visible,resolveTag,listFor:item=>(item.tags||[]).map(tag=>({tag})),
     render:(conditions,count)=>Object.assign(state,{conditions,count}),fail:e=>{throw e;}});
-  return {f,FTFilter,view,tree,events,library,folder,state,items,box,tags};
+  return {f,FTFilter,view,tree,events,library,folder,state,items,box,tags,pane,w};
 }
+test("Zotero 7–9 single collection row supports intersection, clear and folder restore",async()=>{
+  const {f,view,tree,library,folder,state,events}=setup();
+  delete view.collectionTreeRows;
+  view.collectionTreeRow=folder;
+  view.refresh=async function(){
+    state.results=Array.from(await this.collectionTreeRow.getItems(),i=>i.id);
+    for(const cb of events)cb();
+  };
+  tree.selectByID=async id=>{view.collectionTreeRow=id==="L1"?library:folder;await view.refresh();};
+  await f.toggle("指标/SOH","SOH");
+  assert.deepEqual(state.results,[1,2,5]);
+  await f.toggle("方法/PINN","PINN");
+  assert.deepEqual(state.results,[1,5]);
+  await f.clear();
+  assert.equal(view.collectionTreeRow,folder);
+  assert.equal(events.size,0);
+  assert.equal(Object.hasOwn(library,"getItems"),false);
+});
+test("Zotero 11 filters stay in their own views, including teardown during another active tab",async()=>{
+  const a=setup(true),b=setup(true);
+  const w={...a.w,ZoteroPane:{libraryView:a.pane}};
+  const attach=({pane})=>a.FTFilter.create(w,{pane,fail:assert.fail,render:()=>{},
+    listFor:item=>(item.tags||[]).map(tag=>({tag}))});
+  const one=attach(a),two=attach(b);
+  await one.toggle("指标/SOH","SOH");
+  w.ZoteroPane.libraryView=b.pane;
+  await two.toggle("方法/PINN","PINN");
+  assert.deepEqual(a.state.results,[1,2,5]);
+  assert.deepEqual(b.state.results,[1,3,5]);
+  a.view.refresh=assert.fail;
+  one.dispose(true);
+  assert.equal(a.events.size,0);
+  assert.equal(Object.hasOwn(a.library,"getItems"),false);
+  assert.ok(two.has("方法/PINN"));
+  assert.equal(b.events.size,1);
+  await two.clear();
+  assert.deepEqual(b.state.results,[1,2,3,4,5]);
+});
 test("Main window uses the whole personal library, ANDs tags, selects clicked paper and restores folder",async()=>{
   const {f,view,state,folder,library,events}=setup();
   await f.toggle("指标/SOH","SOH",2);

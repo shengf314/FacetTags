@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 const {test}=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
-const code=fs.readFileSync(path.join(__dirname,"../src/selection.js"),"utf8");
+const code=["compat","selection"].map(n=>fs.readFileSync(path.join(__dirname,"../src/"+n+".js"),"utf8")).join("\n");
 const feature=vm.runInNewContext(code+"\n;FTSelection",{Zotero:{logError:assert.fail}});
 function setup(){
   const tasks=new Map(),drawn=[];
@@ -28,6 +28,21 @@ function setup(){
   function select(id){pane.item=article(id);if(pane.skipRender)pane._pendingRender=true;else pane.render();}
   return {w,host,view,pane,tasks,drawn,sel,click,select,run,disable(){enable=false;}};
 }
+test("Zotero 11 deferred updates use the selected library tab, never the original pane",()=>{
+  const {w,pane,view,click,select,drawn,sel}=setup();
+  const getElement=w.document.getElementById;
+  w.document.getElementById=assert.fail;
+  pane.tabID="library-two";
+  w.ZoteroPane={libraryView:{itemsView:view,tabID:pane.tabID,getElement}};
+  w.Zotero_Tabs={selectedID:pane.tabID,selectedIsLibrary:true};
+  click(2);select(2);
+  assert.equal(pane.skipRender,true);
+  sel.finish();
+  assert.deepEqual(drawn,[2]);
+  w.Zotero_Tabs.selectedIsLibrary=false;
+  click(3);
+  assert.equal(pane.skipRender,false);
+});
 test("Plain clicks allow native selection and coalesce pending detail updates",()=>{
   const {click,select,pane,run,drawn,tasks}=setup();
   click(2);select(2);click(3);select(3);
