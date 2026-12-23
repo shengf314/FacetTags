@@ -35,7 +35,7 @@ helperID='ft-ui-test@local.invalid'
 manifest.update(name="Isolated selection check",version="1.0",description="Disposable local UI test")
 manifest.pop('icons',None)
 manifest['applications']['zotero']['id']=helperID
-manifest['applications']['zotero'].pop('update_url',None)
+manifest['applications']['zotero']['update_url']='https://facettags.invalid/updates.json'
 boots="""function install(){}function uninstall(){}function shutdown(){}
 async function startup(){await Zotero.initializationPromise;setTimeout(runLocalCheck,3400);}
 """+testjs
@@ -51,7 +51,7 @@ args=[sys.argv[1],'-no-remote','-new-instance','-profile',str(profile)]
 child=subprocess.Popen(args,stderr=subprocess.STDOUT)
 report=[]
 try:
-    for _ in range(165):
+    for i in range(135):
         time.sleep(1)
         if (out/'report.json').exists():
             values=json.loads((out/'report.json').read_text(encoding='utf-8'))
@@ -61,6 +61,12 @@ try:
                 report=values
             if report and report[-1]=="PASS":break
         if child.poll() is not None:break
+        if i==28 and not report:
+            state=profile/"extensions.json"
+            if state.exists():
+                addons=json.loads(state.read_text(encoding="utf-8"))["addons"]
+                print("Extension status",[(a["id"],a["active"]) for a in addons if a["id"] in (helperID,installed.stem)],flush=True)
+                if not any(a["id"]==helperID and a["active"] for a in addons):break
     if not report or report[-1]!="PASS":raise SystemExit("UI test failed or timed out")
     if report[0]['z']!=expected:raise SystemExit("Wrong Zotero version")
     if expected.startswith("11.") and "tab teardown" not in report:raise SystemExit("Missing multi-tab checks")
