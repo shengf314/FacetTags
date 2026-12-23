@@ -175,7 +175,16 @@ async function runLocalCheck(){
    // Allow the native field's focus and scroll events to settle after editing.
    await sleep(650);
    const target=await wait(()=>chip("updated keyword"));
-   target.dispatchEvent(new w.MouseEvent("contextmenu",{bubbles:true,button:2,cancelable:true}));
+   // Zotero 7.0.32 on macOS handles button=2/buttons=0 from a non-mouse
+   // source as Ctrl+Enter in platformKeys.js. Send a right-button press
+   // on the actual chip and verify that the color dialog opens there.
+   const bounds=target.getBoundingClientRect();
+   const x=Math.floor(bounds.left+bounds.width/2),y=Math.floor(bounds.top+bounds.height/2);
+   await check("color target under pointer",target.contains(d.elementFromPoint(x,y)));
+   for(const type of ["mousedown","contextmenu","mouseup"]){
+     target.dispatchEvent(new w.MouseEvent(type,{bubbles:true,view:w,button:2,
+       buttons:type==="mouseup"?0:2,clientX:x,clientY:y,detail:1,cancelable:true}));
+   }
    const color=await wait(()=>d.querySelector(".ftag-chooser .ftag-swatch"));
    color.click();
    await wait(()=>chip("updated keyword")?.dataset.ftColor);
