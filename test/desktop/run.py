@@ -39,9 +39,9 @@ manifest['applications']['zotero'].pop('update_url',None)
 boots="""function install(){}function uninstall(){}function shutdown(){}
 async function startup(){await Zotero.initializationPromise;setTimeout(runLocalCheck,3400);}
 """+testjs
-with zipfile.ZipFile(ext/(helperID+'.xpi'),'w') as out:
- out.writestr('manifest.json',json.dumps(manifest))
- out.writestr('bootstrap.js',boots)
+with zipfile.ZipFile(ext/(helperID+'.xpi'),'w') as archive:
+ archive.writestr('manifest.json',json.dumps(manifest))
+ archive.writestr('bootstrap.js',boots)
 
 expected=sys.argv[2]
 metadata={'platform':platform.platform(),'arch':platform.machine(),'os':platform.system(),
