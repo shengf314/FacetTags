@@ -165,7 +165,9 @@ async function runLocalCheck(){
    chip("test keyword").dispatchEvent(new w.MouseEvent("dblclick",{bubbles:true,detail:2,cancelable:true}));
    await enter("updated keyword");
    await check("rename",!user.hasTag("test keyword")&&user.hasTag("my note"));
-   const target=chip("updated keyword");
+   // Allow the native field's focus and scroll events to settle after editing.
+   await sleep(650);
+   const target=await wait(()=>chip("updated keyword"));
    target.dispatchEvent(new w.MouseEvent("contextmenu",{bubbles:true,button:2,cancelable:true}));
    const color=await wait(()=>d.querySelector(".ftag-chooser .ftag-swatch"));
    color.click();

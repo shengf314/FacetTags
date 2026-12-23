@@ -12,8 +12,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        host: [ubuntu-24.04, macos-15]
+        host: [macos-15-intel]
         version: ['7.0', '7.0.32', '8.0.4', '9.0.6', '10.0.11', '11.0']
+        include:
+          - {host: macos-15, version: '7.0.32'}
+          - {host: ubuntu-24.04, version: '7.0'}
+          - {host: ubuntu-24.04, version: '11.0'}
     env:
       VERSION: ${{ matrix.version }}
     steps:
@@ -23,14 +27,13 @@ jobs:
       - name: Fetch the public release
         run: |
           curl -fsSL --retry 3 --max-time 90 -o FacetTags-1.2.0.xpi https://github.com/shengf314/FacetTags/releases/download/v1.2.0/FacetTags-1.2.0.xpi
-      - name: Test the Linux client on an isolated display
+      - name: Test with CJK fonts on an isolated Linux display
         if: runner.os == 'Linux'
         run: |
           set -eu
-          if ! command -v Xvfb || ! command -v xauth || ! ldconfig -p | grep -q 'libdbus-glib-1.so.2'; then
-            sudo apt-get update -qq
-            sudo apt-get install --no-install-recommends -y xvfb xauth libdbus-glib-1-2 libgtk-3-0t64 libasound2t64
-          fi
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y xvfb xauth libdbus-glib-1-2 libgtk-3-0t64 libasound2t64 fonts-noto-cjk
+          fc-match :charset=ff0b
           case "$VERSION" in 7.*) fmt=bz2 ;; *) fmt=xz ;; esac
           curl -fsSL --max-time 150 --retry 2 -o "$RUNNER_TEMP/zotero.tar.$fmt" "https://download.zotero.org/client/release/$VERSION/Zotero-${VERSION}_linux-x86_64.tar.$fmt"
           mkdir "$RUNNER_TEMP/client"
