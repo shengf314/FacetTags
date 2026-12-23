@@ -87,13 +87,20 @@ async function runLocalCheck(){
    await check("role color in info",new Set(chips().map(e=>w.getComputedStyle(e).backgroundColor)).size>=2);
    await check("preferences",!!Zotero.FacetTagsPreferences);
    await check("main column",tree.querySelectorAll(".ftag-line .ftag-chip[data-ft-role]").length>=15);
-   const click=async name=>{
+   const click=async (name,expected)=>{
      const tag=await wait(()=>chips().find(c=>c.dataset.ftTag.toLowerCase()===name.toLowerCase()));
+     const started=Date.now();
      tag.dispatchEvent(new w.MouseEvent('click',{bubbles:true,detail:1,cancelable:true}));
-     await sleep(1150);
+     if(expected==null)await sleep(1150);
+     else {
+       // Only send one event. Measure actual completion instead of assuming a fixed CPU speed.
+       await wait(()=>view.rowCount===expected);
+       await log(["settled",name,view.rowCount,Date.now()-started]);
+       await sleep(350);
+     }
    };
-   await click("NASICON");const all=view.rowCount;await log(["NASICON",all]);
-   await show(items[0]);await click("Ionic Conductivity");
+   await click("NASICON",8);const all=view.rowCount;await log(["NASICON",all]);
+   await show(items[0]);await click("Ionic Conductivity",2);
    await log(["intersection",view.rowCount]);
    await check("intersection",all===8&&view.rowCount===2);
    d.querySelector(".ftag-clear").click();
@@ -202,7 +209,7 @@ async function runLocalCheck(){
     await log(String(e)+" "+e.stack);
     try{
       const w=Zotero.getMainWindow(),d=w.document;
-      await log({chips:d.querySelectorAll(".ftag-chip").length,slot:d.querySelectorAll(".ftag-info-active").length,bar:d.querySelectorAll(".ftag-bar").length,info:d.querySelector("[data-custom-row-id*='paper']")?.outerHTML.slice(0,430),errors:Services.console.getMessageArray().filter(x=>/facettags|ft-ui-test/i.test(x.message||x.sourceName||"")).slice(-4).map(x=>x.message?.slice(0,350))});
+      await log({chips:d.querySelectorAll(".ftag-chip").length,slot:d.querySelectorAll(".ftag-info-active").length,bar:d.querySelectorAll(".ftag-bar").length,rows:w.ZoteroPane.itemsView?.rowCount,conditions:[...d.querySelectorAll(".ftag-condition")].map(x=>x.textContent),info:d.querySelector("[data-custom-row-id*='paper']")?.outerHTML.slice(0,430),errors:Services.console.getMessageArray().filter(x=>/facettags|ft-ui-test/i.test(x.message||x.sourceName||"")).slice(-4).map(x=>x.message?.slice(0,350))});
     }catch{}
  }
  finally{Zotero.Utilities.Internal.quit();}
