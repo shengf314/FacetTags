@@ -1,0 +1,60 @@
+name: FacetTags 1.2.0 desktop verification
+on:
+  push:
+    branches: [test/v1.2.0-desktop]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    name: ${{ matrix.host }} · Zotero ${{ matrix.version }}
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04, macos-15]
+        version: ['7.0', '7.0.32', '8.0.4', '9.0.6', '10.0.11', '11.0']
+    env:
+      VERSION: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Fetch the public release
+        run: |
+          curl -fsSL --retry 3 --max-time 90 -o FacetTags-1.2.0.xpi https://github.com/shengf314/FacetTags/releases/download/v1.2.0/FacetTags-1.2.0.xpi
+      - name: Test the Linux client on an isolated display
+        if: runner.os == 'Linux'
+        run: |
+          set -eu
+          if ! command -v Xvfb || ! command -v xauth || ! ldconfig -p | grep -q 'libdbus-glib-1.so.2'; then
+            sudo apt-get update -qq
+            sudo apt-get install --no-install-recommends -y xvfb xauth libdbus-glib-1-2 libgtk-3-0t64 libasound2t64
+          fi
+          case "$VERSION" in 7.*) fmt=bz2 ;; *) fmt=xz ;; esac
+          curl -fsSL --max-time 150 --retry 2 -o "$RUNNER_TEMP/zotero.tar.$fmt" "https://download.zotero.org/client/release/$VERSION/Zotero-${VERSION}_linux-x86_64.tar.$fmt"
+          mkdir "$RUNNER_TEMP/client"
+          tar -xf "$RUNNER_TEMP/zotero.tar.$fmt" --strip-components=1 -C "$RUNNER_TEMP/client"
+          xvfb-run -a -s "-screen 0 1680x1050x24" python3 test/desktop/run.py "$RUNNER_TEMP/client/zotero" "$VERSION"
+      - name: Test the macOS client with a fresh profile
+        if: runner.os == 'macOS'
+        run: |
+          set -eu
+          curl -fsSL --max-time 150 --retry 2 -o "$RUNNER_TEMP/Zotero.dmg" "https://download.zotero.org/client/release/$VERSION/Zotero-$VERSION.dmg"
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/mount" "$RUNNER_TEMP/Zotero.dmg"
+          ditto "$RUNNER_TEMP/mount/Zotero.app" "$RUNNER_TEMP/Zotero.app"
+          hdiutil detach "$RUNNER_TEMP/mount"
+          codesign --verify "$RUNNER_TEMP/Zotero.app"
+          exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$RUNNER_TEMP/Zotero.app/Contents/Info.plist")
+          python3 test/desktop/run.py "$RUNNER_TEMP/Zotero.app/Contents/MacOS/$exe" "$VERSION"
+      - name: Keep only the UI report and cropped test screenshot
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ matrix.host }}-${{ matrix.version }}
+          path: |
+            results/environment.json
+            results/report.json
+            results/info.png
+          retention-days: 7
+          if-no-files-found: warn
