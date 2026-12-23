@@ -46,7 +46,7 @@ with zipfile.ZipFile(ext/(helperID+'.xpi'),'w') as archive:
 expected=sys.argv[2]
 metadata={'platform':platform.platform(),'arch':platform.machine(),'os':platform.system(),
           'zotero':expected,'sha256':digest,'result':'FAIL'}
-print(json.dumps(metadata),flush=True)
+print(json.dumps({k:v for k,v in metadata.items() if k!="result"}),flush=True)
 args=[sys.argv[1],'-no-remote','-new-instance','-profile',str(profile)]
 child=subprocess.Popen(args,stderr=subprocess.STDOUT)
 report=[]
@@ -72,6 +72,7 @@ try:
     if expected.startswith("11.") and "tab teardown" not in report:raise SystemExit("Missing multi-tab checks")
     if not (out/'info.png').is_file():raise SystemExit("Missing Info screenshot")
     metadata['result']='PASS'
+    print(json.dumps(metadata),flush=True)
 finally:
     (out/'environment.json').write_text(json.dumps(metadata,indent=2),encoding='utf-8')
     try:child.wait(8)
